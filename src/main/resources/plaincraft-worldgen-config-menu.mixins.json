@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "local.plaincraftworldgenmenu.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CreateWorldGameTabMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
