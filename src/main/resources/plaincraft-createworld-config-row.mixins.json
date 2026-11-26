@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "local.plaincraftcreateworldrow.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "priority": 100,
+  "client": [
+    "CreateWorldScreenMixin",
+    "CreateWorldGameTabMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

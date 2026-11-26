@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "plaincraft-worldgen-config-menu",
-  "version": "0.1.0-local",
+  "version": "0.2.0-local",
   "name": "PlainCraft Worldgen Config Menu",
-  "description": "Local optional Mod Menu screen for Tectonic, Terralith, Lithostitched, Structurify, and CTOV world generation configs.",
+  "description": "Creates a world generation settings screen and arranges optional configuration buttons on the world creation screen.",
   "authors": [
     "Codex"
   ],
@@ -15,7 +15,8 @@
     ]
   },
   "mixins": [
-    "plaincraft-worldgen-config-menu.mixins.json"
+    "plaincraft-worldgen-config-menu.mixins.json",
+    "plaincraft-createworld-config-row.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.16.0",
@@ -30,5 +31,8 @@
     "lithostitched": "*",
     "structurify": "*",
     "ctov": "*"
+  },
+  "breaks": {
+    "plaincraft-createworld-config-row": "*"
   }
 }
