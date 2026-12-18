@@ -8,7 +8,7 @@
 | 项 | 值 |
 | --- | --- |
 | 部署 jar | `[世界生成配置]plaincraft-worldgen-config-menu-0.1.0-local.jar` |
-| 完整路径 | `D:\minecraft\Plain Craft Launcher 2\.minecraft\versions\【云游四海】WAYFARING\mods\[世界生成配置]plaincraft-worldgen-config-menu-0.1.0-local.jar` |
+| 完整路径 | `<minecraft-instance>/mods/[世界生成配置]plaincraft-worldgen-config-menu-0.1.0-local.jar` |
 | 字节数 | 17298 |
 | SHA-256 | `b9fa1c1f0b89f80ea115faa811c4e29bee7e2ecc94d210f19822b32a89684feb` |
 | mod id | 见 `src/main/resources/fabric.mod.json` |
@@ -40,7 +40,7 @@
 构建命令（离线、干净构建）：
 
 ```powershell
-$env:JAVA_HOME='C:\Program Files\Java\jdk-21'
+$env:JAVA_HOME='<jdk-home>'
 .\gradlew.bat clean build -x test --offline --console=plain
 ```
 
