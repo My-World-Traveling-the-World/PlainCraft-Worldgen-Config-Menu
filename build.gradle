@@ -20,16 +20,28 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     compileOnly 'net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7'
     // 上游 Mod Menu（ModMenuApi）与 Cloth Config（ConfigBuilder / AbstractConfigListEntry 等）。
-    // 只 compileOnly：运行时由客户端 mods 里真实的前置提供。
-    compileOnly files("D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods/[模组菜单] modmenu-11.0.4.jar")
-    compileOnly files("D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods/cloth-config-15.0.140-fabric.jar")
-
+    // 测试直接调用菜单的配置读写入口。两个界面依赖只在编译和测试时使用。
+    def modMenu = files(project.findProperty('modMenuJar') ?: "D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods/[模组菜单] modmenu-11.0.4.jar")
+    def clothConfig = files(project.findProperty('clothConfigJar') ?: "D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods/cloth-config-15.0.140-fabric.jar")
+    compileOnly modMenu, clothConfig
+    testImplementation modMenu, clothConfig
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// 资源按字节原样进包：不做 expand/过滤，保证 fabric.mod.json 与 lang/json 与部署件一致。
 processResources {
-    filesMatching('fabric.mod.json') { }
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
 }
+
+test {
+    useJUnitPlatform()
+    failOnNoDiscoveredTests = true
+    workingDir temporaryDir
+    systemProperty 'java.io.tmpdir', temporaryDir.absolutePath
+}
+apply from: 'gradle/windows-test-classpath.gradle'
 
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21

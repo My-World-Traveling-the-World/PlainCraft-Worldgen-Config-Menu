@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
@@ -11,10 +12,13 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
@@ -25,7 +29,7 @@ import net.minecraft.class_2561;
 import net.minecraft.class_437;
 
 public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
-   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls().create();
 
    @Override
    public ConfigScreenFactory<?> getModConfigScreenFactory() {
@@ -45,7 +49,8 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
 
    public static class_437 createConfigScreen(class_437 var0) {
       PlainCraftWorldgenConfigMenu.Targets var1 = PlainCraftWorldgenConfigMenu.Targets.detect();
-      PlainCraftWorldgenConfigMenu.WorldgenSettings var2 = PlainCraftWorldgenConfigMenu.WorldgenSettings.load();
+      Path configDir = FabricLoader.getInstance().getConfigDir();
+      WorldgenSettings var2 = WorldgenSettings.load(configDir);
       boolean[] var3 = new boolean[]{var2.tectonicEnabled()};
       boolean[] var4 = new boolean[]{var2.tectonicDesertDunes()};
       boolean[] var5 = new boolean[]{var2.tectonicIncreasedHeight()};
@@ -87,11 +92,11 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
                   var6[0],
                   var7[0],
                   var8[0],
-                  clamp(var9[0], -256, 512),
-                  clamp(var10[0], -2.0, 0.0),
-                  clamp(var11[0], 0.01, 2.0),
-                  clamp(var12[0], -2.0, 0.0),
-                  clamp(var13[0], 0.25, 4.0),
+                  var9[0],
+                  var10[0],
+                  var11[0],
+                  var12[0],
+                  var13[0],
                   var14[0],
                   var15[0],
                   var16[0],
@@ -101,17 +106,17 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
                   var20[0],
                   var21[0],
                   var22[0],
-                  clamp(var23[0], 0.25, 8.0),
+                  var23[0],
                   var24[0],
                   var25[0],
                   var26[0],
                   var27[0],
-                  clamp(var28[0], 0, 100),
-                  clamp(var29[0], 0, 100),
-                  clamp(var30[0], 0, 100),
-                  clamp(var31[0], 0, 100)
+                  var28[0],
+                  var29[0],
+                  var30[0],
+                  var31[0]
                );
-               var30x.save(var1);
+               var30x.save(configDir, var1, var2);
             }
          );
       ConfigEntryBuilder var33 = var32.entryBuilder();
@@ -125,9 +130,9 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
             SubCategoryBuilder var35 = var33.startSubCategory(text("Tectonic")).setExpanded(false);
             addBoolean(var35, var33, "启用 Tectonic", var3, true, "对应 tectonic.json 的 mod_enabled/enabled。");
             addBoolean(var35, var33, "沙漠沙丘/岛屿模块", var4, true, "新版 Tectonic 3 对应 islands.enabled。");
-            addBoolean(var35, var33, "提高世界高度", var5, true, "开启时 max_y 写为 640，关闭时写为 320。");
+            addBoolean(var35, var33, "提高世界高度", var5, true, "保留现有高度。切换后保存时，Tectonic 3 开启写入 640，关闭写入 320。");
             addBoolean(var35, var33, "熔岩河/熔岩隧道", var6, true, "对应 lava_tunnels 或旧版 lava_rivers。");
-            addBoolean(var35, var33, "海底神殿偏移", var7, true, "开启后 monument_offset 写为 -30。");
+            addBoolean(var35, var33, "海底神殿偏移", var7, true, "保留现有偏移。切换后保存时，Tectonic 3 开启写入 -30，关闭写入 0。");
             addBoolean(var35, var33, "地下河", var8, true, "对应 continents.underground_rivers。");
             addInt(var35, var33, "雪线偏移", var9, 128, -256, 512, "雪线高度偏移。");
             addDouble(var35, var33, "深海深度", var10, -0.45, -2.0, 0.0, "数值越低深海越深。");
@@ -190,11 +195,11 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
    }
 
    private static void addInt(SubCategoryBuilder var0, ConfigEntryBuilder var1, String var2, int[] var3, int var4, int var5, int var6, String var7) {
+      int initial = var3[0];
       var0.add(
          (AbstractConfigListEntry)var1.startIntField(text(var2), var3[0])
             .setDefaultValue(var4)
-            .setMin(var5)
-            .setMax(var6)
+            .setErrorSupplier(value -> rangeError(value, initial, var5, var6))
             .setTooltip(text(var7))
             .setSaveConsumer(var1x -> var3[0] = var1x)
             .build()
@@ -204,11 +209,11 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
    private static void addDouble(
       SubCategoryBuilder var0, ConfigEntryBuilder var1, String var2, double[] var3, double var4, double var6, double var8, String var10
    ) {
+      double initial = var3[0];
       var0.add(
          (AbstractConfigListEntry)var1.startDoubleField(text(var2), var3[0])
             .setDefaultValue(var4)
-            .setMin(var6)
-            .setMax(var8)
+            .setErrorSupplier(value -> rangeError(value, initial, var6, var8))
             .setTooltip(text(var10))
             .setSaveConsumer(var1x -> var3[0] = var1x)
             .build()
@@ -219,12 +224,12 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
       return class_2561.method_43470(var0);
    }
 
-   private static int clamp(int var0, int var1, int var2) {
-      return Math.max(var1, Math.min(var2, var0));
-   }
-
-   private static double clamp(double var0, double var2, double var4) {
-      return Math.max(var2, Math.min(var4, var0));
+   // 整合包可能已有超出控件范围的自定义值。仅校验新输入，避免无关项目阻止保存。
+   private static Optional<class_2561> rangeError(Number value, Number initial, Number min, Number max) {
+      if (initial.equals(value) || value != null && value.doubleValue() >= min.doubleValue() && value.doubleValue() <= max.doubleValue()) {
+         return Optional.empty();
+      }
+      return Optional.of(text("请输入 " + min + " 到 " + max + " 范围内的数值。"));
    }
 
    private static boolean isTectonic3(JsonObject var0) {
@@ -257,24 +262,63 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
       return var2 != null && var2.isJsonObject() ? var2.getAsJsonObject() : new JsonObject();
    }
 
-   private static JsonObject readJson(Path var0) {
-      if (!Files.exists(var0)) {
+   private static JsonObject readJson(Path path) {
+      try {
+         return readConfig(path);
+      } catch (IOException failure) {
          return new JsonObject();
-      } else {
-         try (BufferedReader var1 = Files.newBufferedReader(var0, StandardCharsets.UTF_8)) {
-            JsonElement var2 = JsonParser.parseReader(var1);
-            return var2 != null && var2.isJsonObject() ? var2.getAsJsonObject() : new JsonObject();
-         } catch (Throwable var6) {
-            return new JsonObject();
-         }
       }
    }
 
-   private static void writeJson(Path var0, JsonObject var1) throws IOException {
-      Files.createDirectories(var0.getParent());
+   private static JsonObject readConfig(Path path) throws IOException {
+      if (Files.notExists(path)) return new JsonObject();
+      try (BufferedReader input = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+         JsonElement json = JsonParser.parseReader(input);
+         if (json.isJsonObject()) return json.getAsJsonObject();
+         throw new IOException("配置文件根节点必须是 JSON 对象 " + path);
+      } catch (JsonParseException failure) {
+         throw new IOException("配置文件解析失败 " + path, failure);
+      }
+   }
 
-      try (BufferedWriter var2 = Files.newBufferedWriter(var0, StandardCharsets.UTF_8)) {
-         GSON.toJson(var1, var2);
+   static synchronized void saveChanges(Path path, JsonObject opened, JsonObject edited) throws IOException {
+      if (opened.equals(edited)) return;
+      Files.createDirectories(path.getParent());
+      Path temporary = Files.createTempFile(path.getParent(), path.getFileName().toString(), ".tmp");
+      try {
+         // 写临时文件期间，外部工具也可能保存高度。替换前复核原文，有变化就重新合入界面差异。
+         for (int attempt = 0; attempt < 3; attempt++) {
+            JsonObject source = readConfig(path);
+            JsonObject merged = source.deepCopy();
+            mergeChanges(merged, opened, edited);
+            if (merged.equals(source)) return;
+            try (BufferedWriter output = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
+               GSON.toJson(merged, output);
+            }
+            if (!source.equals(readConfig(path))) continue;
+            try {
+               Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+               Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return;
+         }
+         throw new IOException("配置文件持续被修改，已中止覆盖 " + path);
+      } finally {
+         Files.deleteIfExists(temporary);
+      }
+   }
+
+   private static void mergeChanges(JsonObject latest, JsonObject opened, JsonObject edited) {
+      for (Map.Entry<String, JsonElement> entry : edited.entrySet()) {
+         String key = entry.getKey();
+         JsonElement value = entry.getValue();
+         if (value.equals(opened.get(key))) continue;
+         if (value.isJsonObject()) {
+            mergeChanges(getOrCreateObject(latest, key), opened.getAsJsonObject(key), value.getAsJsonObject());
+         } else {
+            latest.add(key, value);
+         }
       }
    }
 
@@ -317,7 +361,7 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
       }
    }
 
-   private static record Targets(boolean tectonic, boolean terralith, boolean lithostitched, boolean structurify, boolean ctov) {
+   record Targets(boolean tectonic, boolean terralith, boolean lithostitched, boolean structurify, boolean ctov) {
       static PlainCraftWorldgenConfigMenu.Targets detect() {
          FabricLoader var0 = FabricLoader.getInstance();
          Path var1 = var0.getConfigDir();
@@ -343,7 +387,7 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
       }
    }
 
-   private static record WorldgenSettings(
+   record WorldgenSettings(
       boolean tectonicEnabled,
       boolean tectonicDesertDunes,
       boolean tectonicIncreasedHeight,
@@ -374,8 +418,7 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
       int ctovLargeVillageWeight,
       int ctovOutpostWeight
    ) {
-      static PlainCraftWorldgenConfigMenu.WorldgenSettings load() {
-         Path var0 = FabricLoader.getInstance().getConfigDir();
+      static WorldgenSettings load(Path var0) {
          JsonObject var1 = PlainCraftWorldgenConfigMenu.readJson(var0.resolve("tectonic.json"));
          JsonObject var2 = PlainCraftWorldgenConfigMenu.getObject(var1, "general");
          JsonObject var3 = PlainCraftWorldgenConfigMenu.getObject(var1, "global_terrain");
@@ -425,112 +468,107 @@ public final class PlainCraftWorldgenConfigMenu implements ModMenuApi {
          );
       }
 
-      void save(PlainCraftWorldgenConfigMenu.Targets var1) {
-         Path var2 = FabricLoader.getInstance().getConfigDir();
-
+      void save(Path configDir, Targets targets, WorldgenSettings opened) {
          try {
-            if (var1.tectonic()) {
-               this.saveTectonic(var2.resolve("tectonic.json"));
+            if (targets.tectonic()) {
+               Path path = configDir.resolve("tectonic.json");
+               boolean modern = isTectonic3(readJson(path));
+               saveChanges(path, opened.tectonicFields(modern), tectonicFields(modern));
             }
-
-            if (var1.terralith()) {
-               this.saveTerralith(var2.resolve("terralith.json"));
+            if (targets.terralith()) {
+               saveChanges(configDir.resolve("terralith.json"), opened.terralithFields(), terralithFields());
             }
-
-            if (var1.lithostitched()) {
-               this.saveLithostitched(var2.resolve("lithostitched.json"));
+            if (targets.lithostitched()) {
+               saveChanges(configDir.resolve("lithostitched.json"), opened.lithostitchedFields(), lithostitchedFields());
             }
-
-            if (var1.structurify()) {
-               this.saveStructurify(var2.resolve("structurify.json"));
+            if (targets.structurify()) {
+               saveChanges(configDir.resolve("structurify.json"), opened.structurifyFields(), structurifyFields());
             }
-
-            if (var1.ctov()) {
-               this.saveCtov(var2.resolve("ctov.json"));
+            if (targets.ctov()) {
+               saveChanges(configDir.resolve("ctov.json"), opened.ctovFields(), ctovFields());
             }
-         } catch (IOException var4) {
-            throw new IllegalStateException("Failed to save PlainCraft worldgen config", var4);
+         } catch (IOException failure) {
+            throw new IllegalStateException("保存世界生成配置失败", failure);
          }
       }
 
-      private void saveTectonic(Path var1) throws IOException {
-         JsonObject var2 = PlainCraftWorldgenConfigMenu.readJson(var1);
-         if (PlainCraftWorldgenConfigMenu.isTectonic3(var2)) {
-            JsonObject var8 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "general");
-            JsonObject var9 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "global_terrain");
-            JsonObject var5 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "continents");
-            JsonObject var6 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "oceans");
-            JsonObject var7 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "islands");
-            var8.addProperty("mod_enabled", this.tectonicEnabled);
-            var8.addProperty("snow_start_offset", this.tectonicSnowStartOffset);
-            var7.addProperty("enabled", this.tectonicDesertDunes);
-            var9.addProperty("max_y", this.tectonicIncreasedHeight ? 640 : 320);
-            var9.addProperty("vertical_scale", this.tectonicVerticalMultiplier);
-            var9.addProperty("lava_tunnels", this.tectonicLavaRivers);
-            var5.addProperty("erosion_scale", this.tectonicErosionScale);
-            var5.addProperty("underground_rivers", this.tectonicUndergroundRivers);
-            var6.addProperty("deep_ocean_depth", this.tectonicDeepOceanDepth);
-            var6.addProperty("ocean_depth", this.tectonicOceanDepth);
-            var6.addProperty("monument_offset", this.tectonicMonumentOffset ? -30 : 0);
-            PlainCraftWorldgenConfigMenu.writeJson(var1, var2);
+      private JsonObject tectonicFields(boolean modern) {
+         JsonObject fields = new JsonObject();
+         if (modern) {
+            JsonObject general = getOrCreateObject(fields, "general");
+            JsonObject terrain = getOrCreateObject(fields, "global_terrain");
+            JsonObject continents = getOrCreateObject(fields, "continents");
+            JsonObject oceans = getOrCreateObject(fields, "oceans");
+            general.addProperty("mod_enabled", tectonicEnabled);
+            general.addProperty("snow_start_offset", tectonicSnowStartOffset);
+            getOrCreateObject(fields, "islands").addProperty("enabled", tectonicDesertDunes);
+            // 两份快照使用同一开关映射，只有开关真正改变时才把预设高度写入文件。
+            terrain.addProperty("max_y", tectonicIncreasedHeight ? 640 : 320);
+            terrain.addProperty("vertical_scale", tectonicVerticalMultiplier);
+            terrain.addProperty("lava_tunnels", tectonicLavaRivers);
+            continents.addProperty("erosion_scale", tectonicErosionScale);
+            continents.addProperty("underground_rivers", tectonicUndergroundRivers);
+            oceans.addProperty("deep_ocean_depth", tectonicDeepOceanDepth);
+            oceans.addProperty("ocean_depth", tectonicOceanDepth);
+            oceans.addProperty("monument_offset", tectonicMonumentOffset ? -30 : 0);
          } else {
-            JsonObject var3 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "feature_toggles");
-            JsonObject var4 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "terrain_scales");
-            var2.addProperty("enabled", this.tectonicEnabled);
-            var3.addProperty("desert_dunes", this.tectonicDesertDunes);
-            var3.addProperty("increased_height", this.tectonicIncreasedHeight);
-            var3.addProperty("lava_rivers", this.tectonicLavaRivers);
-            var3.addProperty("monument_offset", this.tectonicMonumentOffset);
-            var3.addProperty("underground_rivers", this.tectonicUndergroundRivers);
-            var2.addProperty("snow_start_offset", this.tectonicSnowStartOffset);
-            var4.addProperty("deep_ocean_depth", this.tectonicDeepOceanDepth);
-            var4.addProperty("erosion_scale", this.tectonicErosionScale);
-            var4.addProperty("ocean_depth", this.tectonicOceanDepth);
-            var4.addProperty("vertical_multiplier", this.tectonicVerticalMultiplier);
-            PlainCraftWorldgenConfigMenu.writeJson(var1, var2);
+            JsonObject toggles = getOrCreateObject(fields, "feature_toggles");
+            JsonObject scales = getOrCreateObject(fields, "terrain_scales");
+            fields.addProperty("enabled", tectonicEnabled);
+            toggles.addProperty("desert_dunes", tectonicDesertDunes);
+            toggles.addProperty("increased_height", tectonicIncreasedHeight);
+            toggles.addProperty("lava_rivers", tectonicLavaRivers);
+            toggles.addProperty("monument_offset", tectonicMonumentOffset);
+            toggles.addProperty("underground_rivers", tectonicUndergroundRivers);
+            fields.addProperty("snow_start_offset", tectonicSnowStartOffset);
+            scales.addProperty("deep_ocean_depth", tectonicDeepOceanDepth);
+            scales.addProperty("erosion_scale", tectonicErosionScale);
+            scales.addProperty("ocean_depth", tectonicOceanDepth);
+            scales.addProperty("vertical_multiplier", tectonicVerticalMultiplier);
          }
+         return fields;
       }
 
-      private void saveTerralith(Path var1) throws IOException {
-         JsonObject var2 = PlainCraftWorldgenConfigMenu.readJson(var1);
-         JsonObject var3 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "modules");
-         var3.addProperty("custom_structures", this.terralithCustomStructures);
-         var3.addProperty("skylands", this.terralithSkylands);
-         var3.addProperty("terrain_slabs", this.terralithTerrainSlabs);
-         var3.addProperty("vanilla_stone_gen", this.terralithVanillaStoneGen);
-         PlainCraftWorldgenConfigMenu.writeJson(var1, var2);
+      private JsonObject terralithFields() {
+         JsonObject fields = new JsonObject();
+         JsonObject modules = getOrCreateObject(fields, "modules");
+         modules.addProperty("custom_structures", terralithCustomStructures);
+         modules.addProperty("skylands", terralithSkylands);
+         modules.addProperty("terrain_slabs", terralithTerrainSlabs);
+         modules.addProperty("vanilla_stone_gen", terralithVanillaStoneGen);
+         return fields;
       }
 
-      private void saveLithostitched(Path var1) throws IOException {
-         JsonObject var2 = PlainCraftWorldgenConfigMenu.readJson(var1);
-         var2.addProperty("breaks_seed_parity", this.lithostitchedBreaksSeedParity);
-         var2.addProperty("log_debug_messages", this.lithostitchedLogDebugMessages);
-         PlainCraftWorldgenConfigMenu.writeJson(var1, var2);
+      private JsonObject lithostitchedFields() {
+         JsonObject fields = new JsonObject();
+         fields.addProperty("breaks_seed_parity", lithostitchedBreaksSeedParity);
+         fields.addProperty("log_debug_messages", lithostitchedLogDebugMessages);
+         return fields;
       }
 
-      private void saveStructurify(Path var1) throws IOException {
-         JsonObject var2 = PlainCraftWorldgenConfigMenu.readJson(var1);
-         JsonObject var3 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "general");
-         var3.addProperty("disable_all_structures", this.structurifyDisableAllStructures);
-         var3.addProperty("prevent_structure_overlap", this.structurifyPreventStructureOverlap);
-         var3.addProperty("enable_global_spacing_and_separation_modifier", this.structurifyGlobalSpacingEnabled);
-         var3.addProperty("global_spacing_and_separation_modifier", this.structurifyGlobalSpacingModifier);
-         PlainCraftWorldgenConfigMenu.writeJson(var1, var2);
+      private JsonObject structurifyFields() {
+         JsonObject fields = new JsonObject();
+         JsonObject general = getOrCreateObject(fields, "general");
+         general.addProperty("disable_all_structures", structurifyDisableAllStructures);
+         general.addProperty("prevent_structure_overlap", structurifyPreventStructureOverlap);
+         general.addProperty("enable_global_spacing_and_separation_modifier", structurifyGlobalSpacingEnabled);
+         general.addProperty("global_spacing_and_separation_modifier", structurifyGlobalSpacingModifier);
+         return fields;
       }
 
-      private void saveCtov(Path var1) throws IOException {
-         JsonObject var2 = PlainCraftWorldgenConfigMenu.readJson(var1);
-         JsonObject var3 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "structures");
-         JsonObject var4 = PlainCraftWorldgenConfigMenu.getOrCreateObject(var2, "weights");
-         var3.addProperty("generatesmallVillage", this.ctovSmallVillage);
-         var3.addProperty("generatemediumVillage", this.ctovMediumVillage);
-         var3.addProperty("generatelargeVillage", this.ctovLargeVillage);
-         var3.addProperty("generatePillagerOutpost", this.ctovPillagerOutpost);
-         var4.addProperty("smallVillageWeight", this.ctovSmallVillageWeight);
-         var4.addProperty("mediumVillageWeight", this.ctovMediumVillageWeight);
-         var4.addProperty("largeVillageWeight", this.ctovLargeVillageWeight);
-         var4.addProperty("OutpostWeight", this.ctovOutpostWeight);
-         PlainCraftWorldgenConfigMenu.writeJson(var1, var2);
+      private JsonObject ctovFields() {
+         JsonObject fields = new JsonObject();
+         JsonObject structures = getOrCreateObject(fields, "structures");
+         JsonObject weights = getOrCreateObject(fields, "weights");
+         structures.addProperty("generatesmallVillage", ctovSmallVillage);
+         structures.addProperty("generatemediumVillage", ctovMediumVillage);
+         structures.addProperty("generatelargeVillage", ctovLargeVillage);
+         structures.addProperty("generatePillagerOutpost", ctovPillagerOutpost);
+         weights.addProperty("smallVillageWeight", ctovSmallVillageWeight);
+         weights.addProperty("mediumVillageWeight", ctovMediumVillageWeight);
+         weights.addProperty("largeVillageWeight", ctovLargeVillageWeight);
+         weights.addProperty("OutpostWeight", ctovOutpostWeight);
+         return fields;
       }
    }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "plaincraft-worldgen-config-menu",
-  "version": "0.2.0-local",
+  "version": "${version}",
   "name": "PlainCraft Worldgen Config Menu",
   "description": "Creates a world generation settings screen and arranges optional configuration buttons on the world creation screen.",
   "authors": [

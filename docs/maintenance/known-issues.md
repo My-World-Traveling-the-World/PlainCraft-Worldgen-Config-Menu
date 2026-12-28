@@ -1,15 +1,22 @@
 # 已知问题与维护说明
 
-## 1. 与 `plaincraft_height_6000_patch` 的 `max_y` 冲突
+## 1. Q34 · 保存无关配置覆盖 Tectonic 自定义高度（0.2.1-local 已修复）
 
-- 本模组在界面读取 `tectonic.json` 时以 `max_y > 384` 判断「提高世界高度」为开启，但**保存时会固定将 `global_terrain.max_y` 写为 `640`（开启）或 `320`（关闭）**。
-- 如果整合包启用了 `plaincraft_height_6000_patch` 并配置了 `max_y: 6000`，在本配置界面点击保存将会把 `max_y` 覆盖回 `640`。在此类环境下请直接手工编辑 `config/tectonic.json` 并避免通过本界面保存 Tectonic 项。
+2026-12-28 19:36 已将 WAYFARING 启用的 0.2.0 更新至 0.2.1-local，客户端与构建产物的 SHA-256 一致。
+
+Tectonic 3.0.26 的 `global_terrain.max_y` 用 `> 384` 显示开关。旧菜单保存时把所有字段从控件重建，导致 `2048` 和 `6000` 一律变成 `640`。现在只把相对开屏时有变化的字段合入最新文件，保留自定义高度、神殿偏移、缺省项、额外字段和外部修改。显式切换高度开关后保存，开启写 `640`，关闭写 `320`。旧格式读写 `feature_toggles.increased_height`。
+
+2026-12-28 用 JDK 21、Gradle 9.4.1 执行 `build --rerun-tasks --offline --console=plain`，16 项通过，跳过 0 项。`WorldgenSettingsTest` 在仓内临时目录调用菜单实际读写方法，覆盖跨模组保存、同文件改动、外部编辑、损坏文件、旧版布尔值和显式切换。界面渲染与实机联调待验证。
+
+复核时用文件监听器复现写临时文件期间外部将高度从 `2048` 改到 `6000` 被覆盖的问题。现替换前复核源文件，发现变化就重新合并，连续三次冲突中止覆盖。直接加载正式 JAR 验证，外部写入的 `6000` 和菜单关闭熔岩隧道两项均保存成功。完全没有改动时，外部新写的 `3072` 配置逐字节保留。
+
+构建日志 `build/Q34-build.log`，测试报告 `build/reports/tests/test/index.html`。客户端正式包 `build/libs/plaincraft-worldgen-config-menu-0.2.1-local.jar`，SHA-256 `18fb849c0a9becee6dfb52190893f1857185ffa8035704a18c742d2aebe063cf`。
 
 ## 2. Intermediary 映射与内部布局反射
 
 - 本工程由已部署 jar 反编译恢复而来，使用 `net.fabricmc:intermediary:1.21.1:v2` 映射与 `-proc:none` 编译。
 - `local.plaincraftcreateworldrow.mixin.CreateWorldGameTabMixin` 直接反射原版 `GridLayout` 的 intermediary 内部字段（`net.minecraft.class_7838$class_7839` 的 `field_40752`、`field_40771`、`field_40772`、`field_40774`）。虽然注入点均为 `require = 0` 且有异常兜底，但升级 Minecraft 版本时必须重新核对这些 intermediary 字段名。
 
-## 3. 构建脚本硬编码本地依赖路径
+## 3. 本地构建依赖
 
-- `build.gradle` 使用 `compileOnly files(...)` 硬编码指向本地实例目录下的 `[模组菜单] modmenu-11.0.4.jar` 与 `cloth-config-15.0.140-fabric.jar`。跨机器或 CI 构建时需将这两项改为可配置的 Gradle 属性（或复制到工程外部依赖目录）。
+使用 `-PmodMenuJar=...` 和 `-PclothConfigJar=...` 可指定 Mod Menu 11.0.4 与 Cloth Config 15.0.140 的本地 JAR。两个依赖用于编译及测试，运行时由客户端提供。Windows 中文路径下测试通过 URI 清单载入类路径。
