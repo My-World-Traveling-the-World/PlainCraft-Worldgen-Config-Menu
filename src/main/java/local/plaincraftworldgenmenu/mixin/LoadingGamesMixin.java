@@ -1,6 +1,7 @@
 package local.plaincraftworldgenmenu.mixin;
 
 import local.plaincraftworldgenmenu.MenuArt;
+import local.plaincraftworldgenmenu.SnapshotOverlay;
 import local.plaincraftworldgenmenu.WorldArrival;
 import net.minecraft.class_2561;
 import net.minecraft.class_332;
@@ -25,6 +26,7 @@ abstract class LoadingGamesMixin extends class_437 {
 
     @Inject(method = "method_25394", at = @At("TAIL"), order = 1400)
     private void wayfaring$gameButton(class_332 g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        SnapshotOverlay.render(g, field_22789, field_22790);
         if (!MenuArt.enabled() || !WorldArrival.hasGames()) return;
         if (wayfaring$games == null) {
             wayfaring$games = class_4185.method_46430(class_2561.method_43470("小游戏"), button -> {

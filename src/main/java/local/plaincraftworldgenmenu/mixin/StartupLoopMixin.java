@@ -1,6 +1,7 @@
 package local.plaincraftworldgenmenu.mixin;
 
 import local.plaincraftworldgenmenu.MenuArt;
+import local.plaincraftworldgenmenu.SnapshotOverlay;
 import local.plaincraftworldgenmenu.WorldArrival;
 import net.minecraft.class_310;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,6 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class StartupLoopMixin {
     @Unique private WorldArrival.Session wayfaring$session;
 
+    @Inject(method = "method_29610", at = @At("HEAD"))
+    private void wayfaring$start(CallbackInfo ci) {
+        SnapshotOverlay.begin();
+    }
+
     @Inject(method = "method_29610", at = @At(value = "INVOKE", target = "Lnet/minecraft/class_310;method_1523(Z)V"))
     private void wayfaring$gameTick(CallbackInfo ci) {
         if (!MenuArt.enabled() || !WorldArrival.hasGames()) return;
@@ -22,6 +28,7 @@ abstract class StartupLoopMixin {
 
     @Inject(method = "method_29610", at = @At("RETURN"))
     private void wayfaring$ready(CallbackInfo ci) {
+        SnapshotOverlay.end();
         if (wayfaring$session == null) return;
         wayfaring$session.finish((class_310)(Object)this);
         wayfaring$session = null;

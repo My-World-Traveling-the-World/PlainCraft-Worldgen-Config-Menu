@@ -11,6 +11,7 @@ import net.minecraft.class_4069;
 import net.minecraft.class_4185;
 import net.minecraft.class_420;
 import net.minecraft.class_422;
+import net.minecraft.class_433;
 import net.minecraft.class_437;
 import net.minecraft.class_500;
 import net.minecraft.class_524;
@@ -19,6 +20,7 @@ import net.minecraft.class_5676;
 
 /** Layouts follow the native form, including locale-dependent controls and third-party lists. */
 public enum MenuPages {
+    PAUSE(3, MenuArt.GOLD, "pause"),
     SERVERS(4, 0xff9cddd6, "users-three"),
     DIRECT(4, 0xff9cddd6, "globe"),
     ADDRESS(4, 0xff9cddd6, "pencil-simple"),
@@ -41,6 +43,7 @@ public enum MenuPages {
     public static MenuPages of(class_437 screen) {
         if (screen == null || !MenuArt.enabled()) return null;
         Class<?> type = screen.getClass();
+        if (type == class_433.class && ((class_433)screen).method_53558()) return PAUSE;
         if (type == class_500.class) return SERVERS;
         if (type == class_420.class) return DIRECT;
         if (type == class_422.class) return ADDRESS;
@@ -73,10 +76,19 @@ public enum MenuPages {
                 MenuArt.style(button, accent, false);
                 continue;
             }
-            if (!(child instanceof class_4185 button) || button.method_25368() < 40
+            if (!(child instanceof class_4185 button) || (this != PAUSE && button.method_25368() < 40)
                     || button.method_25369().getString().isEmpty()) continue;
             String key = OptionsArt.key(button);
             String glyph = switch (key) {
+                case "menu.returnToGame" -> "play";
+                case "gui.advancements" -> "crown-simple";
+                case "gui.stats" -> "chart-bar";
+                case "menu.feedback", "menu.sendFeedback" -> "chat-circle-dots";
+                case "menu.reportBugs", "menu.playerReporting" -> "warning-circle";
+                case "menu.options" -> "gear-six";
+                case "menu.shareToLan" -> "users-three";
+                case "menu.server_links" -> "globe";
+                case "menu.returnToMenu", "menu.disconnect" -> "sign-out";
                 case "selectServer.select" -> "arrow-right";
                 case "selectServer.direct" -> "globe";
                 case "selectServer.add" -> "plus";
@@ -91,9 +103,13 @@ public enum MenuPages {
                 case "gui.back" -> "arrow-left";
                 default -> null;
             };
+            if (this == PAUSE && glyph != null
+                    && MenuControls.width(button.method_25369().getString()) + 26 > button.method_25368()) {
+                glyph = null;
+            }
             boolean primary = "check".equals(glyph) || key.equals("selectServer.select")
-                    || key.equals("selectWorld.backupJoinConfirmButton");
-            MenuArt.style(button, "trash".equals(glyph) ? 0xffffa88b : accent, primary, glyph);
+                    || key.equals("selectWorld.backupJoinConfirmButton") || key.equals("menu.returnToGame");
+            MenuArt.style(button, "trash".equals(glyph) || "sign-out".equals(glyph) ? 0xffffb499 : accent, primary, glyph);
         }
     }
 
@@ -136,8 +152,44 @@ public enum MenuPages {
         }
         MenuPages page = of(screen);
         if (page == null) return false;
+        if (page == PAUSE) {
+            page.pause(g, screen);
+            return true;
+        }
         page.paint(g, screen);
         return true;
+    }
+
+    /** Keep the live world, the native title and every mod's original hit targets. */
+    private void pause(class_332 g, class_437 screen) {
+        int w = screen.field_22789, h = screen.field_22790;
+        int cx = w / 2;
+        int top = h, bottom = 0;
+        g.method_25296(0, 0, w, h, 0x6106101a, 0xa707101a);
+        for (class_364 child : screen.method_25396()) {
+            if (!(child instanceof class_4185 button) || !button.field_22764) continue;
+            int x = button.method_46426(), y = button.method_46427();
+            int width = button.method_25368(), height = button.method_25364();
+            if (width < 40 || x + width <= cx - 102 || x >= cx + 102) {
+                // Third-party icon buttons paint their own sprites and tooltips.
+                g.method_49601(x - 1, y - 1, width + 2, height + 2, 0x94f1cf89);
+            } else {
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y + height);
+            }
+        }
+        if (top >= bottom) return;
+        int header = Math.max(3, Math.min(29, top - 32));
+        int end = Math.min(h - 2, bottom + 9);
+        MenuArt.panel(g, cx - 111, header, 222, end - header, accent);
+        if (top - header >= 21) {
+            OptionsArt.banner(g, cx - 109, header + 2, 218, top - header - 6, scene);
+            int offset = MenuControls.width(screen.method_25440().getString()) / 2 + 8;
+            if (offset < 88 && top >= 55) {
+                MenuArt.icon(g, icon, cx - offset - 13, 38, 13, accent);
+                MenuArt.icon(g, "sparkle", cx + offset, 39, 11, accent);
+            }
+        }
     }
 
     private void paint(class_332 g, class_437 screen) {

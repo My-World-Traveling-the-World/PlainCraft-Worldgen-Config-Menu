@@ -38,10 +38,13 @@ public final class WorldArrival {
     }
 
     public static void preparation(class_332 g, class_437 screen) {
+        preparation(g, screen, screen.method_25440().getString());
+    }
+
+    public static void preparation(class_332 g, class_437 screen, String title) {
         int w = screen.field_22789, h = screen.field_22790;
         landscape(g, w, h);
         int cx = w / 2, cy = h / 2 - 4;
-        String title = screen.method_25440().getString();
         int width = Math.min(w - 28, Math.max(214, MenuControls.width(title) + 50));
         int left = cx - width / 2;
         int top = cy - 39;

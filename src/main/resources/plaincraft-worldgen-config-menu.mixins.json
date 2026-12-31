@@ -9,6 +9,7 @@
     "FormHeadingMixin",
     "BackupLayoutMixin",
     "PreparingWorldMixin",
+    "StartingWorldMixin",
     "LoadingGamesMixin",
     "LeaderboardRequestsMixin",
     "LeaderboardPollMixin",
