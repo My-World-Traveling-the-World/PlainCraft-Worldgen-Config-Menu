@@ -3,9 +3,9 @@
   "id": "plaincraft-worldgen-config-menu",
   "version": "${version}",
   "name": "PlainCraft Worldgen Config Menu",
-  "description": "Creates a world generation settings screen and arranges optional configuration buttons on the world creation screen.",
+  "description": "Wayfaring native menus, world creation and world generation settings.",
   "authors": [
-    "Codex"
+    "AC6", "CAIMEO", "烧烧狐狸", "白", "水墨春雨天"
   ],
   "license": "MIT",
   "environment": "client",

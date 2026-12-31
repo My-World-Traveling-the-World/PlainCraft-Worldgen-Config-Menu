@@ -3,22 +3,65 @@ package local.plaincraftcreateworldrow.mixin;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Locale;
+import local.plaincraftcreateworldrow.CreationMenu;
+import local.plaincraftworldgenmenu.MenuArt;
 import net.minecraft.class_2561;
 import net.minecraft.class_332;
 import net.minecraft.class_339;
 import net.minecraft.class_364;
 import net.minecraft.class_4185;
+import net.minecraft.class_437;
 import net.minecraft.class_525;
+import net.minecraft.class_8088;
+import net.minecraft.class_8089;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(
    targets = {"net.minecraft.class_525"},
    priority = 50
 )
-public abstract class CreateWorldScreenMixin {
+public abstract class CreateWorldScreenMixin extends class_437 {
+   @Shadow @Final private class_8088 field_42173;
+   @Shadow private class_8089 field_42164;
+   @Unique private final CreationMenu plaincraft$creation = new CreationMenu();
+
+   protected CreateWorldScreenMixin(class_2561 title) {
+      super(title);
+   }
+
+   // Screen.render calls renderBackground after both Great Wall and Streams have
+   // adjusted their rectangles at render HEAD, and before it draws any widgets.
+   @Override
+   public void method_25420(class_332 graphics, int mouseX, int mouseY, float delta) {
+      if (MenuArt.enabled() && field_42164 != null && field_42173.method_48614() != null) {
+         plaincraft$creation.render((class_525)(Object)this, field_42164, field_42173.method_48614(), graphics, mouseX, mouseY);
+      } else {
+         super.method_25420(graphics, mouseX, mouseY, delta);
+      }
+   }
+
+   @Override
+   public boolean method_25401(double x, double y, double horizontal, double vertical) {
+      if (MenuArt.enabled() && plaincraft$creation.scroll(x, y, vertical)) {
+         return true;
+      }
+      return super.method_25401(x, y, horizontal, vertical);
+   }
+
+   // Move just the vanilla footer separator off-canvas. Other mods draw at TAIL.
+   @ModifyArg(method = "method_25394", at = @At(value = "INVOKE",
+      target = "Lnet/minecraft/class_332;method_25290(Lnet/minecraft/class_2960;IIFFIIII)V"), index = 2)
+   private int plaincraft$footerLine(int y) {
+      return MenuArt.enabled() ? field_22790 : y;
+   }
+
    private static final int SMALL_ROW_WIDTH = 210;
    private static final int LARGE_ROW_WIDTH = 310;
    private static final int GAP = 4;
@@ -30,6 +73,9 @@ public abstract class CreateWorldScreenMixin {
       require = 0
    )
    private void plaincraft$forceConfigButtonRow(class_332 var1, int var2, int var3, float var4, CallbackInfo var5) {
+      if (MenuArt.enabled()) {
+         return;
+      }
       class_525 var6 = (class_525)(Object)this;
 
       try {

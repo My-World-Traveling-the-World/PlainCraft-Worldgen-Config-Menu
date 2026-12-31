@@ -5,7 +5,8 @@
   "priority": 100,
   "client": [
     "CreateWorldScreenMixin",
-    "CreateWorldGameTabMixin"
+    "CreateWorldGameTabMixin",
+    "CreateWorldTabsMixin"
   ],
   "injectors": {
     "defaultRequire": 0

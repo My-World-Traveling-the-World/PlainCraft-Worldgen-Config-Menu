@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
+import local.plaincraftworldgenmenu.MenuArt;
 import net.minecraft.class_2561;
 import net.minecraft.class_339;
 import net.minecraft.class_4185;
@@ -43,6 +44,10 @@ public abstract class CreateWorldGameTabMixin {
       require = 0
    )
    private void plaincraft$rowConfigButtons(class_8030 var1, CallbackInfo var2) {
+      // The illustrated menu lays out the original widgets after all mod injections.
+      if (MenuArt.enabled()) {
+         return;
+      }
       try {
          plaincraft$organize(this.field_42139);
          this.field_42139.method_48222();
