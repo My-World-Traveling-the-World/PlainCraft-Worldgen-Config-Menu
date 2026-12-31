@@ -10,6 +10,8 @@
     "BackupLayoutMixin",
     "PreparingWorldMixin",
     "LoadingGamesMixin",
+    "LeaderboardRequestsMixin",
+    "LeaderboardPollMixin",
     "StartupLoopMixin",
     "TitleScreenMixin",
     "SelectWorldScreenMixin",
