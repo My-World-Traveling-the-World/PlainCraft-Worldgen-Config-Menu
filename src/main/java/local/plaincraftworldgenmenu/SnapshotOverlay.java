@@ -35,8 +35,9 @@ public final class SnapshotOverlay {
             // FastQuit may leave the previous world's last snapshot in ObjectShare.
             if (!(source.get() instanceof Map<?, ?> map)
                     || !(map.get("time") instanceof Long updated) || updated - started < 0
-                    || !(map.get("stage") instanceof String stage)) {
-                return new Progress("等待世界初始化", 0, 0, false);
+                    || !(map.get("stage") instanceof String stage)
+                    || stage.equals("检查存档") || stage.equals("核对地形快照")) {
+                return null;
             }
             long total = map.get("total") instanceof Long count ? Math.max(0, count) : 0;
             long done = map.get("done") instanceof Long n ? Math.clamp(n, 0L, total) : 0;
@@ -52,7 +53,9 @@ public final class SnapshotOverlay {
         if (current == null) return;
         Progress tree = Progress.read(current.tree, current.started);
         Progress city = Progress.read(current.city, current.started);
-        if ((tree == null || tree.finished) && (city == null || city.finished)) return;
+        if (tree != null && tree.finished) tree = null;
+        if (city != null && city.finished) city = null;
+        if (tree == null && city == null) return;
 
         int width = Math.min(w - 24, 316);
         int x = (w - width) / 2;

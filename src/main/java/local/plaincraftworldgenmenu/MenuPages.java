@@ -59,6 +59,7 @@ public enum MenuPages {
 
     public void style(class_437 screen) {
         if (this == ADDRESS || this == DIRECT) positionServerFields(screen);
+        if (this == PAUSE) positionPauseControls(screen);
         for (class_364 child : screen.method_25396()) {
             if (this == RULES && child instanceof class_350<?> list) {
                 for (Object row : list.method_25396()) {
@@ -76,7 +77,7 @@ public enum MenuPages {
                 MenuArt.style(button, accent, false);
                 continue;
             }
-            if (!(child instanceof class_4185 button) || (this != PAUSE && button.method_25368() < 40)
+            if (!(child instanceof class_4185 button) || button.method_25368() < 40
                     || button.method_25369().getString().isEmpty()) continue;
             String key = OptionsArt.key(button);
             String glyph = switch (key) {
@@ -160,34 +161,76 @@ public enum MenuPages {
         return true;
     }
 
-    /** Keep the live world, the native title and every mod's original hit targets. */
+    public static int pauseTitleY(class_437 screen, int fallback) {
+        for (class_364 child : screen.method_25396()) {
+            if (child instanceof class_4185 button && "menu.returnToGame".equals(OptionsArt.key(button))) {
+                return Math.max(10, button.method_46427() - 22);
+            }
+        }
+        return fallback;
+    }
+
+    private static void positionPauseControls(class_437 screen) {
+        int cx = screen.field_22789 / 2;
+        int bottom = 0;
+        class_4185 tickSync = null;
+        for (class_364 child : screen.method_25396()) {
+            if (!(child instanceof class_339 button) || !button.field_22764) continue;
+            int x = button.method_46426(), width = button.method_25368();
+            if (width < 40) {
+                // Move the actual icon so tooltips, keyboard focus and clicks follow its new bounds.
+                if (x + width <= cx - 100 && x + width > cx - 118) {
+                    button.method_46421(Math.max(2, cx - 118 - width));
+                } else if (x >= cx + 100 && x < cx + 118) {
+                    button.method_46421(Math.min(screen.field_22789 - width - 2, cx + 118));
+                }
+            } else if (button instanceof class_4185 entry) {
+                if ("TickSync Setting".equals(entry.method_25369().getString())) {
+                    tickSync = entry;
+                } else if (x + width > cx - 102 && x < cx + 102) {
+                    bottom = Math.max(bottom, button.method_55443());
+                }
+            }
+        }
+        if (tickSync != null && bottom > 0) {
+            int y = bottom + 4;
+            if (y + tickSync.method_25364() + 2 > screen.field_22790) {
+                y = Math.max(2, pauseTitleY(screen, 40) - tickSync.method_25364() - 16);
+            }
+            tickSync.method_46421(cx - tickSync.method_25368() / 2);
+            tickSync.method_46419(y);
+        }
+    }
+
     private void pause(class_332 g, class_437 screen) {
         int w = screen.field_22789, h = screen.field_22790;
         int cx = w / 2;
+        int titleY = pauseTitleY(screen, 40);
         int top = h, bottom = 0;
         g.method_25296(0, 0, w, h, 0x6106101a, 0xa707101a);
         for (class_364 child : screen.method_25396()) {
-            if (!(child instanceof class_4185 button) || !button.field_22764) continue;
+            if (!(child instanceof class_339 button) || !button.field_22764) continue;
             int x = button.method_46426(), y = button.method_46427();
             int width = button.method_25368(), height = button.method_25364();
-            if (width < 40 || x + width <= cx - 102 || x >= cx + 102) {
+            if (width < 40) {
                 // Third-party icon buttons paint their own sprites and tooltips.
                 g.method_49601(x - 1, y - 1, width + 2, height + 2, 0x94f1cf89);
-            } else {
+            } else if (button instanceof class_4185 && x + width > cx - 102 && x < cx + 102
+                    && y > titleY) {
                 top = Math.min(top, y);
                 bottom = Math.max(bottom, y + height);
             }
         }
         if (top >= bottom) return;
-        int header = Math.max(3, Math.min(29, top - 32));
+        int header = Math.max(3, titleY - 10);
         int end = Math.min(h - 2, bottom + 9);
         MenuArt.panel(g, cx - 111, header, 222, end - header, accent);
         if (top - header >= 21) {
             OptionsArt.banner(g, cx - 109, header + 2, 218, top - header - 6, scene);
             int offset = MenuControls.width(screen.method_25440().getString()) / 2 + 8;
             if (offset < 88 && top >= 55) {
-                MenuArt.icon(g, icon, cx - offset - 13, 38, 13, accent);
-                MenuArt.icon(g, "sparkle", cx + offset, 39, 11, accent);
+                MenuArt.icon(g, icon, cx - offset - 13, titleY - 2, 13, accent);
+                MenuArt.icon(g, "sparkle", cx + offset, titleY - 1, 11, accent);
             }
         }
     }

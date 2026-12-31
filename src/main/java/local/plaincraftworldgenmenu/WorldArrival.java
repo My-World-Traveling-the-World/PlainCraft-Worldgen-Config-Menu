@@ -42,16 +42,22 @@ public final class WorldArrival {
     }
 
     public static void preparation(class_332 g, class_437 screen, String title) {
+        int cy = screen.field_22790 / 2 - 4;
+        preparationCard(g, screen, title, cy);
+        MenuArt.center(g, MenuArt.fit(title, screen.field_22789 - 46), screen.field_22789 / 2, cy + 5, MenuArt.INK);
+    }
+
+    /** ReceivingLevelScreen draws its own translated text at height / 2 - 50. */
+    public static void preparationCard(class_332 g, class_437 screen, String title, int cy) {
         int w = screen.field_22789, h = screen.field_22790;
         landscape(g, w, h);
-        int cx = w / 2, cy = h / 2 - 4;
+        int cx = w / 2;
         int width = Math.min(w - 28, Math.max(214, MenuControls.width(title) + 50));
         int left = cx - width / 2;
         int top = cy - 39;
         MenuArt.panel(g, left, top, width, 78, MenuArt.GOLD);
         OptionsArt.banner(g, left + 2, top + 2, width - 4, 34, 3);
         MenuArt.icon(g, "mountains", cx - 12, top + 7, 24, MenuArt.GOLD);
-        MenuArt.center(g, MenuArt.fit(title, width - 18), cx, cy + 5, MenuArt.INK);
         // This frame may only be presented once. Use a divider, never a fabricated percentage.
         g.method_25294(cx - 53, cy + 25, cx - 7, cy + 26, 0x85f1cf89);
         g.method_25294(cx + 7, cy + 25, cx + 53, cy + 26, 0x85f1cf89);

@@ -10,9 +10,11 @@ class SnapshotProgressTest {
     @Test void anotherWorldCannotInheritACompletedImport() {
         var saved = Map.of("stage", "沿用已安装地形", "time", 10L, "finished", true);
         assertTrue(Progress.read(() -> saved, 8).finished());
-        var next = Progress.read(() -> saved, 11);
-        assertFalse(next.finished());
-        assertEquals("", next.counter());
+        assertNull(Progress.read(() -> saved, 11));
+        assertNull(Progress.read(Map::of, 11));
+        assertNull(Progress.read(() -> Map.of("stage", "检查存档", "time", 12L), 11));
+        assertNull(Progress.read(() -> Map.of("stage", "核对地形快照", "time", 13L), 11));
+        assertNotNull(Progress.read(() -> Map.of("stage", "选择位置", "time", 14L), 11));
     }
 
     @Test void countsBelongToTheirOwnImporterAndStage() {

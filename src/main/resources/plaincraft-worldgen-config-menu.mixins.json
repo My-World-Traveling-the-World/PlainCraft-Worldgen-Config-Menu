@@ -6,6 +6,8 @@
     "CreateWorldGameTabMixin",
     "MenuButtonMixin",
     "MenuPagesMixin",
+    "PauseTitleMixin",
+    "ReceivingTerrainMixin",
     "FormHeadingMixin",
     "BackupLayoutMixin",
     "PreparingWorldMixin",
