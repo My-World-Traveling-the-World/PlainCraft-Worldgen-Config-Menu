@@ -32,7 +32,7 @@ public final class TitleMenu {
     private final class_437 screen;
     private final MenuControls controls;
     private final class_4185 single, multi, realms, options, quit, language, mods, access, create, credits;
-    private final class_4185 previous, next, play;
+    private final class_4185 previous, next, play, games, catalogue;
     private final List<class_4185> dots = new ArrayList<>();
     private final boolean demo;
     private long lastChange = class_156.method_658();
@@ -56,6 +56,8 @@ public final class TitleMenu {
         access = controls.bind("options.accessibility");
         credits = controls.bind("title.credits");
         mods = modButton();
+        games = shortcutFor("org.trivait.minigamesmod.gui.widget.MinigamesButton", "小游戏");
+        catalogue = shortcutFor("com.mrcrayfish.catalogue.client.screen.widget.CatalogueIconButton", "模组目录");
         create = demo ? null : controls.add("快速创建世界",
                 button -> class_525.method_31130(class_310.method_1551(), screen));
         previous = controls.add("上一张背景", button -> change(scene - 1));
@@ -74,6 +76,18 @@ public final class TitleMenu {
         for (class_4185 tool : new class_4185[] {language, access, create, previous, next}) {
             if (tool != null && tool.method_51254() == null) tool.method_47400(class_7919.method_47407(tool.method_25369()));
         }
+    }
+
+    private class_4185 shortcutFor(String type, String label) {
+        for (class_364 child : screen.method_25396()) {
+            if (child instanceof class_4185 button && child.getClass().getName().equals(type)) {
+                controls.keep(button);
+                button.method_25355(class_2561.method_43470(label));
+                button.method_47400(class_7919.method_47407(button.method_25369()));
+                return button;
+            }
+        }
+        return null;
     }
 
     private class_4185 modButton() {
@@ -116,16 +130,15 @@ public final class TitleMenu {
         }
         float alpha = Math.clamp((now - lastChange) / 650f, 0f, 1f);
         if (oldScene != scene && alpha < 1f && !MenuArt.reduced()) {
-            MenuArt.image(g, "scene-" + SCENES.get(oldScene), 0, 0, width, height);
-            MenuArt.image(g, "scene-" + SCENES.get(scene), 0, 0, width, height, alpha);
+            MenuArt.scene(g, width, height, SCENES.get(oldScene));
+            MenuArt.wallpaper(g, width, height, SCENES.get(scene), alpha);
         } else {
-            MenuArt.image(g, "scene-" + SCENES.get(scene), 0, 0, width, height);
+            MenuArt.scene(g, width, height, SCENES.get(scene));
         }
         g.method_25296(0, 0, width, height / 5, 0x6e04111c, 0x0004111c);
         g.method_25296(0, height * 3 / 4, width, height, 0x0004080e, 0xc204080e);
-        horizontal(g, 0, 0, width / 4, height, 0xf207101d, 0xc7081320);
-        horizontal(g, width / 4, 0, width * 61 / 100, height, 0xc7081320, 0x32071423);
-        horizontal(g, width * 61 / 100, 0, width, height, 0x32071423, 0x00071423);
+        horizontal(g, 0, 0, width / 4, height, 0x9007101d, 0xa2081320);
+        horizontal(g, width / 4, 0, width * 61 / 100, height, 0xa2081320, 0x00071423);
     }
 
     private static void horizontal(class_332 g, int x1, int y1, int x2, int y2, int left, int right) {
@@ -144,7 +157,17 @@ public final class TitleMenu {
         wallpaper(g, width, height);
         MenuArt.icon(g, "compass", margin, barY - 8, 16, MenuArt.GOLD);
         MenuArt.text(g, "云 游 四 海", margin + 21, barY - 4, MenuArt.INK);
-        controls.extensions(g, margin + 80, width - margin, barY, delta);
+        int right = width - margin;
+        int toolWidth = width >= 438 ? 68 : 22;
+        if (games != null) {
+            shortcut(g, games, right - toolWidth, barY - 9, toolWidth, 18, "game-controller", toolWidth > 22 ? "小游戏" : "");
+            right -= toolWidth + 4;
+        }
+        if (catalogue != null) {
+            shortcut(g, catalogue, right - toolWidth, barY - 9, toolWidth, 18, "squares-four", toolWidth > 22 ? "模组目录" : "");
+            right -= toolWidth + 4;
+        }
+        controls.extensions(g, margin + 80, right, barY, delta);
 
         int w = Math.clamp(Math.min(width * 39 / 100, height * 55 / 100), 136, 300);
         int x = width * 92 / 1000;

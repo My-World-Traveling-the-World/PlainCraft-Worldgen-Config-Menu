@@ -5,6 +5,12 @@
   "client": [
     "CreateWorldGameTabMixin",
     "MenuButtonMixin",
+    "MenuPagesMixin",
+    "FormHeadingMixin",
+    "BackupLayoutMixin",
+    "PreparingWorldMixin",
+    "LoadingGamesMixin",
+    "StartupLoopMixin",
     "TitleScreenMixin",
     "SelectWorldScreenMixin",
     "WorldListMixin",

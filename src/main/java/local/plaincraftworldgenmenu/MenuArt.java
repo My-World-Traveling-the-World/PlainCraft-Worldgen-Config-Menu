@@ -12,6 +12,7 @@ import net.minecraft.class_327;
 import net.minecraft.class_332;
 import net.minecraft.class_339;
 import net.minecraft.class_437;
+import net.minecraft.class_5676;
 
 /** Client render thread only. Textures are loaded and reloaded by Minecraft. */
 public final class MenuArt {
@@ -29,6 +30,7 @@ public final class MenuArt {
         for (int i = 1; i <= 7; i++) {
             texture("scene-" + i, 1536, 864);
             texture("low-" + i, 640, 360);
+            texture("edge-" + i, 384, 216);
         }
         texture("logo", 1150, 340);
         texture("tht", 240, 240);
@@ -75,7 +77,28 @@ public final class MenuArt {
     }
 
     public static void scene(class_332 g, int width, int height, int index) {
-        image(g, "scene-" + index, 0, 0, width, height);
+        wallpaper(g, width, height, index, 1);
+    }
+
+    static void wallpaper(class_332 g, int width, int height, int index, float alpha) {
+        if (width < 1 || height < 1 || alpha <= 0) return;
+        WallpaperFrame frame = WallpaperFrame.fit(width, height);
+        Image picture = IMAGES.get((reduced() ? "low-" : "scene-") + index);
+        Image edge = IMAGES.get("edge-" + index);
+        int right = frame.x() + frame.width();
+        int bottom = frame.y() + frame.height();
+        RenderSystem.enableBlend();
+        if (alpha < 1) g.method_51422(1, 1, 1, alpha);
+        // The atlas stores pre-softened reflections. Draw disjoint regions so a fade never
+        // composites the next picture twice and reduced-effects mode needs no blur pass.
+        if (frame.x() > 0) g.method_25293(edge.id, 0, 0, frame.x(), height, 0, 0, 96, 216, 384, 216);
+        if (right < width) g.method_25293(edge.id, right, 0, width - right, height, 288, 0, 96, 216, 384, 216);
+        if (frame.y() > 0) g.method_25293(edge.id, 0, 0, width, frame.y(), 96, 0, 192, 108, 384, 216);
+        if (bottom < height) g.method_25293(edge.id, 0, bottom, width, height - bottom, 96, 108, 192, 108, 384, 216);
+        g.method_25293(picture.id, frame.x(), frame.y(), frame.width(), frame.height(),
+                0, 0, picture.width, picture.height, picture.width, picture.height);
+        if (alpha < 1) g.method_51422(1, 1, 1, 1);
+        RenderSystem.disableBlend();
     }
 
     public static void image(class_332 g, String key, int x, int y, int w, int h) {
@@ -209,8 +232,15 @@ public final class MenuArt {
             icon(g, "caret-right", x + w - 13, y + h - 13, 10, skin.accent);
             return true;
         }
-        button(g, x, y, w, h, skin.accent, focus, skin.primary, widget.field_22763);
-        int color = !widget.field_22763 ? 0xff84939c : focus || skin.primary ? 0xff211a12 : INK;
+        if (label.isEmpty() && skin.icon == null) {
+            button(g, x, y, w, h, skin.accent, false, false, widget.field_22763);
+            if (focus) g.method_49601(x, y, w, h, skin.accent);
+            return true;
+        }
+        boolean primary = skin.primary || (widget instanceof class_5676<?> cycle
+                && Boolean.TRUE.equals(cycle.method_32603()) && MenuPages.of(class_310.method_1551().field_1755) == MenuPages.RULES);
+        button(g, x, y, w, h, skin.accent, focus, primary, widget.field_22763);
+        int color = !widget.field_22763 ? 0xff84939c : focus || primary ? 0xff211a12 : INK;
         int size = Math.min(14, h - 6);
         int pad = 0;
         if (skin.icon != null && size > 0 && (w >= size + 24 || label.isEmpty())) {
