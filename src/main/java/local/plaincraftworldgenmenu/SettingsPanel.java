@@ -388,7 +388,8 @@ public final class SettingsPanel extends class_437 {
         field_22787.method_1507(new class_410(yes -> {
             if (yes) matches.forEach(Row::restore);
             field_22787.method_1507(this);
-        }, literal("恢复默认设置？"), literal("将重置当前列表，保存后生效。")));
+        }, class_2561.method_43471("wayfaring_menu.dialog.reset_settings"),
+                class_2561.method_43471("wayfaring_menu.dialog.reset_settings.body")));
     }
 
     private void save() {
@@ -411,7 +412,8 @@ public final class SettingsPanel extends class_437 {
             search.method_1852("");
         } else if (all.stream().anyMatch(r -> !r.note && r.entry.isEdited())) {
             field_22787.method_1507(new class_410(yes -> field_22787.method_1507(yes ? parent : this),
-                    literal("放弃修改？"), literal("返回后将丢弃尚未保存的选项。")));
+                    class_2561.method_43471("wayfaring_menu.dialog.discard_settings"),
+                    class_2561.method_43471("wayfaring_menu.dialog.discard_settings.body")));
         } else {
             field_22787.method_1507(parent);
         }

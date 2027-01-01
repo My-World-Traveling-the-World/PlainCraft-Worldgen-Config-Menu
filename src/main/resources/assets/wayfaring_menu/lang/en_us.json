@@ -1,0 +1,10 @@
+{
+  "wayfaring_menu.dialog.recovery": "World could not load",
+  "wayfaring_menu.dialog.discard_packs": "Discard resource pack changes?",
+  "wayfaring_menu.dialog.restore_packs": "Restore the original pack order?",
+  "wayfaring_menu.dialog.restore_packs.body": "The enabled resource packs and their priority will return to the order they had when you opened this screen.",
+  "wayfaring_menu.dialog.reset_settings": "Restore default settings?",
+  "wayfaring_menu.dialog.reset_settings.body": "This resets the current list. Changes take effect when you save.",
+  "wayfaring_menu.dialog.discard_settings": "Discard changes?",
+  "wayfaring_menu.dialog.discard_settings.body": "Going back will discard unsaved settings."
+}

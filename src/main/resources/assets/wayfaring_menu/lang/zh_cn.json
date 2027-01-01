@@ -1,0 +1,10 @@
+{
+  "wayfaring_menu.dialog.recovery": "无法加载世界",
+  "wayfaring_menu.dialog.discard_packs": "放弃资源包调整？",
+  "wayfaring_menu.dialog.restore_packs": "恢复原顺序？",
+  "wayfaring_menu.dialog.restore_packs.body": "将恢复打开本页时的启用列表和优先级。",
+  "wayfaring_menu.dialog.reset_settings": "恢复默认设置？",
+  "wayfaring_menu.dialog.reset_settings.body": "将重置当前列表，保存后生效。",
+  "wayfaring_menu.dialog.discard_settings": "放弃修改？",
+  "wayfaring_menu.dialog.discard_settings.body": "返回后将丢弃尚未保存的选项。"
+}

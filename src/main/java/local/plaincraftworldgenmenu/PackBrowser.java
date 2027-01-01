@@ -6,7 +6,7 @@ import net.minecraft.class_310;
 import net.minecraft.class_332;
 import net.minecraft.class_339;
 import net.minecraft.class_342;
-import net.minecraft.class_364;
+import net.minecraft.class_4068;
 import net.minecraft.class_410;
 import net.minecraft.class_4185;
 import net.minecraft.class_521;
@@ -48,7 +48,7 @@ public final class PackBrowser {
     private final class_4185 restore;
     private final class_4185 cancel;
     private final class_4185 done;
-    private List<? extends class_364> children = List.of();
+    private List<class_4068> children = List.of();
     private int availableCount;
     private String query = "";
     private String pressedId;
@@ -75,7 +75,7 @@ public final class PackBrowser {
         ((Rows)available).wayfaring$hideHeader();
         ((Rows)selected).wayfaring$hideHeader();
         folder = MenuControls.find(screen, "pack.openFolder");
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (child instanceof class_7842 text && (text.method_25369().equals(screen.method_25440())
                 || OptionsArt.key(text).equals("pack.dropInfo"))) text.field_22764 = false;
         }
@@ -114,8 +114,8 @@ public final class PackBrowser {
         int limit = search.method_46426() - 18;
         int rows = 0;
         headingWidth = width / 2;
-        children = List.copyOf(screen.method_25396());
-        for (class_364 child : children) {
+        children = List.copyOf(MenuArt.drawables(screen));
+        for (var child : children) {
             if (!(child instanceof class_4185 button) || !button.field_22764 || button == folder
                 || button == done || button == cancel || button == restore) continue;
             if (x + button.method_25368() > limit) {
@@ -196,13 +196,13 @@ public final class PackBrowser {
             if (confirmed) order.restore();
             if (confirmed && leave) screen.method_25419();
             else client.method_1507(screen);
-        }, class_2561.method_43470(leave ? "放弃资源包调整？" : "恢复原顺序？"),
-            class_2561.method_43470("将恢复打开本页时的启用列表和优先级。")));
+        }, class_2561.method_43471(leave ? "wayfaring_menu.dialog.discard_packs" : "wayfaring_menu.dialog.restore_packs"),
+            class_2561.method_43471("wayfaring_menu.dialog.restore_packs.body")));
     }
 
     public void render(class_332 g, int mouseX, int mouseY) {
         // Resourcify registers its controls after PackScreen.init.
-        if (!children.equals(screen.method_25396())) layout();
+        if (!children.equals(MenuArt.drawables(screen))) layout();
         MenuArt.scene(g, screen.field_22789, screen.field_22790, 1);
         MenuArt.panel(g, left, top, width, height, MenuArt.GOLD);
         OptionsArt.banner(g, left + 2, top + 2, width - 4, header - 2, 1);

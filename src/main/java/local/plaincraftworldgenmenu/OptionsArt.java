@@ -69,7 +69,7 @@ public final class OptionsArt {
 
     public static void secondaryWidgets(class_437 screen) {
         int accent = screen instanceof class_446 ? VIDEO : MenuArt.GOLD;
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (child instanceof class_4264 button) {
                 MenuArt.style(button, accent, button.method_25369().equals(class_5244.field_24334));
             } else if (child instanceof class_350<?> list) {

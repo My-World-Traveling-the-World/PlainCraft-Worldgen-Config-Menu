@@ -8,23 +8,45 @@ import net.minecraft.class_364;
 import net.minecraft.class_3928;
 import net.minecraft.class_405;
 import net.minecraft.class_4069;
+import net.minecraft.class_412;
+import net.minecraft.class_413;
+import net.minecraft.class_415;
+import net.minecraft.class_419;
 import net.minecraft.class_4185;
 import net.minecraft.class_420;
 import net.minecraft.class_422;
+import net.minecraft.class_430;
 import net.minecraft.class_433;
+import net.minecraft.class_436;
 import net.minecraft.class_437;
+import net.minecraft.class_447;
+import net.minecraft.class_4749;
 import net.minecraft.class_500;
 import net.minecraft.class_524;
 import net.minecraft.class_5235;
+import net.minecraft.class_527;
+import net.minecraft.class_5375;
+import net.minecraft.class_5405;
 import net.minecraft.class_5676;
+import net.minecraft.class_7745;
+import net.minecraft.class_8134;
+import net.minecraft.class_8671;
+import net.minecraft.class_8897;
+import net.minecraft.class_9807;
 
 /** Layouts follow the native form, including locale-dependent controls and third-party lists. */
 public enum MenuPages {
     PAUSE(3, MenuArt.GOLD, "pause"),
     SERVERS(4, 0xff9cddd6, "users-three"),
+    NETWORK(4, 0xff9cddd6, "globe"),
+    CONNECT(4, 0xff9cddd6, "globe"),
+    LAN(4, 0xff9cddd6, "users-three"),
     DIRECT(4, 0xff9cddd6, "globe"),
     ADDRESS(4, 0xff9cddd6, "pencil-simple"),
     WORLD(3, MenuArt.GOLD, "map-trifold"),
+    WORLD_TOOLS(3, MenuArt.GOLD, "map-trifold"),
+    STATS(3, MenuArt.GOLD, "chart-bar"),
+    GRAPHICS(2, OptionsArt.VIDEO, "monitor"),
     BACKUP(3, MenuArt.GOLD, "treasure-chest"),
     RULES(5, 0xffc3daa0, "scroll"),
     MODS(2, MenuArt.GOLD, "package"),
@@ -45,11 +67,22 @@ public enum MenuPages {
         Class<?> type = screen.getClass();
         if (type == class_433.class && ((class_433)screen).method_53558()) return PAUSE;
         if (type == class_500.class) return SERVERS;
+        if (type == class_412.class) return CONNECT;
+        if (type == class_436.class) return LAN;
+        if (type == class_419.class || type == class_4749.class || type == class_9807.class
+                || type == class_8671.class) return NETWORK;
         if (type == class_420.class) return DIRECT;
         if (type == class_422.class) return ADDRESS;
         if (type == class_524.class) return WORLD;
         if (type == class_405.class) return BACKUP;
         if (type == class_5235.class) return RULES;
+        if (type == class_447.class) return STATS;
+        if (type == class_5405.class) return GRAPHICS;
+        if (type == class_413.class || type == class_415.class || type == class_430.class
+                || type == class_527.class || type == class_7745.class || type == class_8134.class
+                || type == class_8897.class) return WORLD_TOOLS;
+        if (type == class_5375.class && screen instanceof PackBrowser.Host host
+                && host.wayfaring$browser() == null) return WORLD_TOOLS;
         return switch (type.getName()) {
             case "com.terraformersmc.modmenu.gui.ModsScreen" -> MODS;
             case "com.mrcrayfish.catalogue.client.screen.CatalogueModListScreen" -> CATALOGUE;
@@ -58,9 +91,9 @@ public enum MenuPages {
     }
 
     public void style(class_437 screen) {
-        if (this == ADDRESS || this == DIRECT) positionServerFields(screen);
+        if (this == ADDRESS || this == DIRECT || this == LAN) positionServerFields(screen);
         if (this == PAUSE) positionPauseControls(screen);
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (this == RULES && child instanceof class_350<?> list) {
                 for (Object row : list.method_25396()) {
                     if (row instanceof class_4069 group) {
@@ -80,6 +113,7 @@ public enum MenuPages {
             if (!(child instanceof class_4185 button) || button.method_25368() < 40
                     || button.method_25369().getString().isEmpty()) continue;
             String key = OptionsArt.key(button);
+            if (this == CONNECT && key.equals("gui.cancel")) button.method_46419(screen.field_22790 / 2 + 14);
             String glyph = switch (key) {
                 case "menu.returnToGame" -> "play";
                 case "gui.advancements" -> "crown-simple";
@@ -100,17 +134,20 @@ public enum MenuPages {
                 case "selectWorld.edit.openFolder", "selectWorld.edit.backupFolder" -> "folder-open";
                 case "selectWorld.edit.backup", "selectWorld.backupJoinConfirmButton" -> "treasure-chest";
                 case "selectWorld.edit.optimize" -> "speedometer";
-                case "selectWorld.edit.save", "gui.done", "addServer.add" -> "check";
-                case "gui.back" -> "arrow-left";
+                case "selectWorld.edit.save", "gui.done", "addServer.add", "lanServer.start", "gui.proceed" -> "check";
+                case "gui.back", "gui.cancel", "gui.toTitle", "gui.toMenu" -> "arrow-left";
+                case "recover_world.restore" -> "arrow-counter-clockwise";
+                case "gui.open_report_dir", "pack.openFolder" -> "folder-open";
+                case "recover_world.bug_tracker", "gui.report_to_server" -> "arrow-up-right";
                 default -> null;
             };
-            if (this == PAUSE && glyph != null
-                    && MenuControls.width(button.method_25369().getString()) + 26 > button.method_25368()) {
-                glyph = null;
-            }
             boolean primary = "check".equals(glyph) || key.equals("selectServer.select")
                     || key.equals("selectWorld.backupJoinConfirmButton") || key.equals("menu.returnToGame");
-            MenuArt.style(button, "trash".equals(glyph) || "sign-out".equals(glyph) ? 0xffffb499 : accent, primary, glyph);
+            if (glyph != null && MenuControls.width(button.method_25369().getString()) + 26 > button.method_25368()) {
+                glyph = null;
+            }
+            boolean danger = key.equals("selectServer.delete") || key.equals("menu.disconnect") || key.equals("menu.returnToMenu");
+            MenuArt.style(button, danger ? 0xffffb499 : accent, primary, glyph);
         }
     }
 
@@ -121,6 +158,8 @@ public enum MenuPages {
             }
         }
         if (this == BACKUP) return 34;
+        if (this == LAN) return Math.max(2, (screen.field_22790 - 176) / 2);
+        if (this == CONNECT) return screen.field_22790 / 2 - 48;
         if (this == DIRECT) return Math.max(3, (screen.field_22790 - 144) / 2);
         if (this == ADDRESS) return Math.max(3, (screen.field_22790 - 222) / 2);
         return 3;
@@ -129,8 +168,18 @@ public enum MenuPages {
     private void positionServerFields(class_437 screen) {
         int top = formTop(screen);
         int fieldY = top + 54;
+        // Direct Connect and Edit Server manually render their input fields after the buttons.
         for (class_364 child : screen.method_25396()) {
-            if (!(child instanceof class_339 widget) || widget.method_25368() != 200) continue;
+            if (!(child instanceof class_339 widget)) continue;
+            if (this == LAN) {
+                if (widget instanceof class_342) widget.method_46419(top + 93);
+                else if (widget instanceof class_5676<?>) widget.method_46419(top + 48);
+                else if (OptionsArt.key(widget).equals("lanServer.start") || OptionsArt.key(widget).equals("gui.cancel")) {
+                    widget.method_46419(Math.min(top + 140, screen.field_22790 - 26));
+                }
+                continue;
+            }
+            if (widget.method_25368() != 200) continue;
             if (widget instanceof class_342) {
                 widget.method_46419(fieldY);
                 fieldY += 40;
@@ -174,7 +223,7 @@ public enum MenuPages {
         int cx = screen.field_22789 / 2;
         int bottom = 0;
         class_4185 tickSync = null;
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (!(child instanceof class_339 button) || !button.field_22764) continue;
             int x = button.method_46426(), width = button.method_25368();
             if (width < 40) {
@@ -208,7 +257,7 @@ public enum MenuPages {
         int titleY = pauseTitleY(screen, 40);
         int top = h, bottom = 0;
         g.method_25296(0, 0, w, h, 0x6106101a, 0xa707101a);
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (!(child instanceof class_339 button) || !button.field_22764) continue;
             int x = button.method_46426(), y = button.method_46427();
             int width = button.method_25368(), height = button.method_25364();
@@ -240,6 +289,27 @@ public enum MenuPages {
         int h = screen.field_22790;
         MenuArt.scene(g, w, h, scene);
         g.method_25296(0, 0, w, h, 0x6104111a, 0xa609161e);
+        if (this == WORLD_TOOLS || this == NETWORK || this == GRAPHICS || this == STATS) {
+            // Native grids and lists move as translations wrap and server messages change.
+            int left = w, top = h, right = 0, bottom = 0;
+            for (var child : MenuArt.drawables(screen)) {
+                if (child instanceof class_339 widget && widget.field_22764) {
+                    left = Math.min(left, widget.method_46426());
+                    top = Math.min(top, widget.method_46427());
+                    right = Math.max(right, widget.method_55442());
+                    bottom = Math.max(bottom, widget.method_55443());
+                }
+            }
+            boolean full = this == STATS || this == GRAPHICS || screen instanceof class_527 || screen instanceof class_413
+                    || screen instanceof class_430 || left >= right || top >= bottom;
+            int x = full ? 3 : Math.max(3, left - 16);
+            int y = full ? 3 : Math.max(3, top - 14);
+            int endX = full ? w - 3 : Math.min(w - 3, right + 16);
+            int endY = full ? h - 3 : Math.min(h - 3, bottom + 14);
+            MenuArt.panel(g, x, y, endX - x, endY - y, accent);
+            OptionsArt.banner(g, x + 2, y + 2, endX - x - 4, Math.min(30, endY - y - 4), scene);
+            return;
+        }
         if (this == MODS || this == CATALOGUE) {
             // Both mods lay out their own detail widgets. Keep the split tied to the real list.
             int split = w / 2;
@@ -258,14 +328,14 @@ public enum MenuPages {
         }
 
         int width = Math.min(w - 6, switch (this) {
-            case SERVERS, RULES -> 346;
+            case SERVERS, RULES, LAN -> 346;
             case BACKUP -> 436;
             default -> 244;
         });
         int left = (w - width) / 2;
         int top = formTop(screen);
         int bottom = top + 64;
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (child instanceof class_339 widget && widget.field_22764
                     && (widget instanceof class_4185 || widget instanceof class_342 || widget instanceof class_5676<?>)) {
                 bottom = Math.max(bottom, widget.method_55443() + 12);
@@ -278,12 +348,13 @@ public enum MenuPages {
         int centerY = switch (this) {
             case SERVERS -> 24;
             case BACKUP -> 54;
-            case ADDRESS, DIRECT, WORLD -> top + 16;
+            case ADDRESS, DIRECT, WORLD, LAN -> top + 16;
+            case CONNECT -> top + 23;
             default -> 19;
         };
         int band = listing ? 27 : centerY - top + 13;
         OptionsArt.banner(g, left + 2, top + 2, width - 4, band, scene);
-        if (MenuControls.width(screen.method_25440().getString()) < width - 65) {
+        if (this != CONNECT && MenuControls.width(screen.method_25440().getString()) < width - 65) {
             MenuArt.icon(g, icon, left + 10, centerY - 7, 14, accent);
             MenuArt.icon(g, "sparkle", left + width - 21, centerY - 5, 10, accent);
         }
@@ -297,7 +368,8 @@ public enum MenuPages {
     }
 
     public boolean ownsList(class_437 screen, class_350<?> list) {
-        return (this == SERVERS || this == RULES || this == MODS || this == CATALOGUE)
+        return (this == SERVERS || this == RULES || this == MODS || this == CATALOGUE
+                || this == WORLD_TOOLS || this == NETWORK || this == STATS)
                 && screen.method_25396().contains(list);
     }
 

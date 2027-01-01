@@ -7,7 +7,7 @@ import net.minecraft.class_332;
 import net.minecraft.class_339;
 import net.minecraft.class_347;
 import net.minecraft.class_357;
-import net.minecraft.class_364;
+import net.minecraft.class_4068;
 import net.minecraft.class_4185;
 import net.minecraft.class_429;
 import net.minecraft.class_437;
@@ -36,7 +36,7 @@ public abstract class OptionsHubMixin extends class_437 implements OptionsArt.Hu
     @Unique private class_4185 wayfaring$mods;
     @Unique private class_4185 wayfaring$previous;
     @Unique private class_4185 wayfaring$next;
-    @Unique private List<? extends class_364> wayfaring$children = List.of();
+    @Unique private List<class_4068> wayfaring$children = List.of();
     @Unique private final List<class_339> wayfaring$hidden = new ArrayList<>();
     @Unique private int wayfaring$firstRow;
     @Unique private int wayfaring$maxRow;
@@ -61,7 +61,7 @@ public abstract class OptionsHubMixin extends class_437 implements OptionsArt.Hu
         if (!MenuArt.enabled()) return;
         wayfaring$fov = null;
         boolean hasSpark = false;
-        for (class_364 child : method_25396()) {
+        for (var child : MenuArt.drawables(this)) {
             if (child instanceof class_7842 title && title.method_25369().equals(method_25440())) {
                 title.field_22764 = false;
             } else if (child instanceof class_4892 slider && wayfaring$fov == null) {
@@ -106,13 +106,13 @@ public abstract class OptionsHubMixin extends class_437 implements OptionsArt.Hu
 
     @Unique
     private void wayfaring$layout() {
-        wayfaring$children = List.copyOf(method_25396());
+        wayfaring$children = List.copyOf(MenuArt.drawables(this));
         for (class_339 hidden : wayfaring$hidden) hidden.field_22764 = true;
         wayfaring$hidden.clear();
         List<class_339> tiles = new ArrayList<>();
         class_347 lock = null;
         class_4185 done = null;
-        for (class_364 child : wayfaring$children) {
+        for (var child : wayfaring$children) {
             if (!(child instanceof class_339 widget) || !widget.field_22764 || widget instanceof class_7842
                 || widget == wayfaring$fov || widget == wayfaring$reset || widget == wayfaring$mods
                 || widget == wayfaring$previous || widget == wayfaring$next) continue;
@@ -206,7 +206,7 @@ public abstract class OptionsHubMixin extends class_437 implements OptionsArt.Hu
             return;
         }
         // Fabric AFTER_INIT can add controls after the screen's init has returned.
-        if (!wayfaring$children.equals(method_25396())) wayfaring$layout();
+        if (!wayfaring$children.equals(MenuArt.drawables(this))) wayfaring$layout();
         int x = wayfaring$left;
         int y = wayfaring$top;
         int width = wayfaring$width;

@@ -3,6 +3,7 @@ package local.plaincraftworldgenmenu;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.terraformersmc.modmenu.gui.ModsScreen;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.loader.api.FabricLoader;
@@ -11,11 +12,21 @@ import net.minecraft.class_310;
 import net.minecraft.class_327;
 import net.minecraft.class_332;
 import net.minecraft.class_339;
+import net.minecraft.class_4068;
 import net.minecraft.class_437;
 import net.minecraft.class_5676;
 
 /** Client render thread only. Textures are loaded and reloaded by Minecraft. */
 public final class MenuArt {
+    public interface Layers {
+        List<class_4068> wayfaring$drawables();
+    }
+
+    // Input-only overlays, including Smooth GUI's configuration button, lay themselves out.
+    public static List<class_4068> drawables(class_437 screen) {
+        return ((Layers) screen).wayfaring$drawables();
+    }
+
     public static final int GOLD = 0xfff1cf89;
     public static final int INK = 0xfffcf5df;
     public static final int FAINT = 0xffb5c1c0;

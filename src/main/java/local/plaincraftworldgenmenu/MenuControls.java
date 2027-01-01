@@ -113,8 +113,9 @@ final class MenuControls {
         for (class_339 widget : hidden) widget.field_22764 = true;
         hidden.clear();
         extensions.clear();
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (!(child instanceof class_339 widget) || managed.contains(widget) || !widget.field_22764) continue;
+            if (!screen.method_25396().contains(widget)) continue;
             extensions.add(widget);
         }
         more.field_22764 = !extensions.isEmpty();

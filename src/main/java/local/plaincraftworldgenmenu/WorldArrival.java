@@ -23,7 +23,7 @@ public final class WorldArrival {
         if (!MenuArt.enabled() || !(screen.method_25440().method_10851() instanceof class_2588 text)) return false;
         return switch (text.method_11022()) {
             case "createWorld.preparing", "selectWorld.data_read", "selectWorld.resource_load",
-                 "dataPack.validation.working" -> true;
+                 "dataPack.validation.working", "menu.savingLevel", "recover_world.restoring" -> true;
             default -> false;
         };
     }

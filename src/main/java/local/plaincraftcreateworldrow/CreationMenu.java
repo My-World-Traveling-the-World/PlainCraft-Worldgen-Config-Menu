@@ -174,7 +174,7 @@ public final class CreationMenu {
 
     private boolean controlsChanged(class_525 screen) {
         int index = 0;
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (child instanceof class_339 widget && participates(widget)) {
                 if (index == widgets.size() || widgets.get(index++) != widget) {
                     return true;
@@ -199,7 +199,7 @@ public final class CreationMenu {
         widgets.clear();
         placements.clear();
         List<class_339> controls = new ArrayList<>();
-        for (class_364 child : screen.method_25396()) {
+        for (var child : MenuArt.drawables(screen)) {
             if (!(child instanceof class_339 widget) || !participates(widget)) {
                 continue;
             }

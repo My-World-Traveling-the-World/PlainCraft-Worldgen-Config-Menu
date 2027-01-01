@@ -1,6 +1,7 @@
 package local.plaincraftworldgenmenu.mixin;
 
 import local.plaincraftworldgenmenu.MenuArt;
+import local.plaincraftworldgenmenu.MenuDialog;
 import local.plaincraftworldgenmenu.WorldArrival;
 import net.minecraft.class_3928;
 import net.minecraft.class_424;
@@ -22,6 +23,7 @@ abstract class FancyMenuCompatibilityMixin {
     private static void wayfaring$ownsLayout(class_437 screen, CallbackInfoReturnable<Boolean> result) {
         if (screen != null && MenuArt.enabled()
                 && (screen.getClass() == class_442.class || screen.getClass() == class_526.class
+                || MenuDialog.supports(screen)
                 || screen instanceof class_3928 || (screen instanceof class_424 && WorldArrival.preparing(screen)))) {
             result.setReturnValue(true);
         }

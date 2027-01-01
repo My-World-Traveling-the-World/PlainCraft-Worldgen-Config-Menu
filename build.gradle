@@ -24,6 +24,7 @@ dependencies {
     def modMenu = files(project.findProperty('modMenuJar') ?: "D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods/[模组菜单] modmenu-11.0.4.jar")
     def clothConfig = files(project.findProperty('clothConfigJar') ?: "D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods/cloth-config-15.0.140-fabric.jar")
     compileOnly modMenu, clothConfig
+    compileOnly files(project.findProperty('autoHudJar') ?: "D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods/autohud-8.11+1.21.1-fabric.jar")
     testImplementation modMenu, clothConfig
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
