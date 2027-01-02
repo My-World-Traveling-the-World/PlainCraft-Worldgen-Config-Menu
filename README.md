@@ -22,6 +22,10 @@
 
 </div>
 
+## 本地菜单预览
+
+在源码工作区打开[菜单预览](菜单预览.html)。此页面从同级 `plaincraft-autotune`、`plaincraft-chunky-autogen` 和 `tanshugetrees` 的 `menu-preview` 目录加载各自的主题与控件。道路、河流、长城分别打开工作区根目录 `云游四海-三模组配置预览.html` 中对应的页面。单独检出本仓库时需要另备这些相邻文件。
+
 ---
 
 ## 核心功能与状态
