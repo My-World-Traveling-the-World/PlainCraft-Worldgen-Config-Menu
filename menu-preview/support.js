@@ -11,7 +11,7 @@ let payment = channels.wx
 function addSupportEntry() {
   const button = document.createElement('button')
   button.id = 'tea-entry'
-  button.title = '为作者赞助一杯奶茶'
+  button.title = '请作者喝杯奶茶'
   button.setAttribute('aria-haspopup', 'dialog')
   button.innerHTML = `<img src="${supportArt}cup.png" alt=""><span>${button.title}</span>`
   button.onclick = () => {
@@ -19,6 +19,7 @@ function addSupportEntry() {
     $('#copy-group').innerHTML = `${icon('copy')}复制群号`
     tea.showModal()
     tea.scrollTop = 0
+    $('.letter-copy').scrollTop = 0
   }
   $('#bar .overview').before(button)
 }

@@ -12,16 +12,18 @@ import net.minecraft.class_5489;
 import net.minecraft.class_7919;
 import org.lwjgl.glfw.GLFW;
 
-/** Local artwork only. The two explicit links use Minecraft's desktop browser launcher. */
+/** Local artwork. External links use Minecraft's desktop browser launcher. */
 final class SupportScreen extends class_437 {
-    static final String TITLE = "为作者赞助一杯奶茶";
+    static final String TITLE = "请作者喝杯奶茶";
     private static final String GROUP = "860236044";
     private static final URI JOIN = URI.create("https://qm.qq.com/q/lAiYS9HTPi");
     private static final URI AFDIAN = URI.create("https://afdian.com/a/yunyousihai");
-    private static final String INVITE = "无论你从哪里下载《云游四海》，都欢迎加群找作者反馈 Bug、发报错日志，或来聊聊天。\n"
-            + "入群验证填任意一位共创者的名字即可，CAIMEO、AC6、烧烧狐狸、白、水墨春雨天都可以。";
+    private static final URI GITHUB = URI.create("https://github.com/My-World-Traveling-the-World");
+    private static final String INVITE = "不管你是从哪个渠道下载的《云游四海》，都欢迎进群坐坐。遇到 Bug 反馈、发报错日志，或者平时进来聊聊天、晒晒旅途截图、潜水看更新动态都很欢迎。\n"
+            + "加群验证填任意一位共创者的名字就能过：CAIMEO、AC6、烧烧狐狸、白、水墨春雨天。";
     private static final int JADE = 0xff9bdfd3;
     private static final int LINE = 11;
+    private static final int INVITE_LINE = 10;
 
     // Sample each QR from its own poster, including a white quiet zone.
     private record Picture(String name, class_2960 texture, int width, int height, int u, int v, int size) {
@@ -54,7 +56,7 @@ final class SupportScreen extends class_437 {
     private int scroll, maxScroll;
     private List<Paragraph> letter;
     private class_5489 invite;
-    private class_4185 qr;
+    private class_4185 qr, github;
 
     SupportScreen(class_437 parent, int scene) {
         super(class_2561.method_43470(TITLE));
@@ -89,19 +91,25 @@ final class SupportScreen extends class_437 {
         columnWidth = Math.clamp(width * 30 / 100, 108, 156);
         columnX = left + width - columnWidth - 24;
         invite = class_5489.method_30890(field_22793, class_2561.method_43470(INVITE), width - 24);
-        bodyBottom = top + height - 56 - invite.method_30887() * LINE;
+        bodyBottom = top + height - 51 - invite.method_30887() * INVITE_LINE;
         letter = List.of(
-                paragraph("嗨，旅人！", MenuArt.GOLD),
-                paragraph("谢谢你来玩《云游四海》。如果你曾为一棵黄金树停下脚步，或是沿着长城多走了几千格，我就觉得，写这些模组很值得。", MenuArt.INK),
-                paragraph("做模组一直是为爱发电。写代码、查崩溃、优化跑图，我都在用 AI 帮忙。每个月的订阅费一直是我自己出，最近确实有点吃力了。", MenuArt.INK),
-                paragraph("如果你玩得开心，手头也宽裕，欢迎请我喝杯奶茶，帮我分担一点 AI 订阅费。", MenuArt.INK),
-                paragraph("量力而行就好。无论你是否赞助，我都会继续开发和更新模组。", MenuArt.GOLD),
-                paragraph("谢谢你来玩，我们下次更新见！", MenuArt.FAINT));
+                paragraph("嗨，旅人！谢谢大家游玩我们创作的整合包《云游四海》。", MenuArt.GOLD),
+                paragraph("如果在赶路的时候，你曾为一棵黄金树停下过脚步，或是顺着长城和村间小路不知不觉多走了几千格，那我们花这么多心思做这个世界，就觉得很值了。", MenuArt.INK),
+                paragraph("其实包里有很多内容并不是拿现成模组凑出来的。为了做出心里那种“山水相连、有路可走”的远行感，"
+                        + "像你路上见到的黄金树、圣名之城、万里长城，连起村落的河流与道路，还有背后几十个防崩溃、稳帧率的补丁，"
+                        + "都是我们自己动手写或深度改出来的模组。目前这些模组我们也已经在 GitHub（My World - Traveling the World）上开源了，感兴趣的朋友随时可以去看看。", MenuArt.INK),
+                paragraph("一路做下来，靠的都是为爱发电。只是平时要维护这么多模组代码、查报错、一点点抠跑图卡顿，写代码时确实很依赖 AI 开发。时间久了，手头确实有点吃力。", MenuArt.INK),
+                paragraph("要是你在这片世界里玩得开心，手头也正好宽裕，欢迎请我喝杯奶茶，帮我分担一点订阅费。", MenuArt.INK),
+                paragraph("当然，量力而行就好，手头紧的朋友千万别勉强。哪怕不赞助，你能来群里晒一张路上的风景，或者遇到问题时帮我们反馈个 Bug，对我们来说也是实打实的支持。"
+                        + "不管有没有赞助，这个包和这些模组我们都会一直做下去、更下去。", MenuArt.GOLD),
+                paragraph("祝路上总有好风景，我们下次更新见！", MenuArt.FAINT));
         int contentHeight = -4;
         for (var part : letter) contentHeight += part.text.method_30887() * LINE + 4;
         maxScroll = Math.max(0, contentHeight - (bodyBottom - top - 46));
         scroll = Math.min(scroll, maxScroll);
         button("×", left + width - 21, top + 5, 16, 16, MenuArt.GOLD, null, b -> method_25419());
+        github = button("GitHub", columnX - 70, top + 12, 58, 18, JADE, "arrow-up-right",
+                b -> class_156.method_668().method_673(GITHUB));
         setupMethods();
         setupGroup();
     }
@@ -197,8 +205,8 @@ final class SupportScreen extends class_437 {
         drawCode(g, mouseX, mouseY);
         MenuArt.text(g, selected.name + "扫码", columnX, qr.method_55443() + 6, MenuArt.INK);
         g.method_25294(left + 12, bodyBottom, left + width - 12, bodyBottom + 1, 0x699bdfd3);
-        MenuArt.text(g, "云游四海交流群  ·  QQ " + GROUP, left + 12, bodyBottom + 5, JADE);
-        invite.method_30896(g, left + 12, bodyBottom + 17, LINE, MenuArt.INK);
+        MenuArt.text(g, "云游四海交流群  QQ 群号：" + GROUP, left + 12, bodyBottom + 5, JADE);
+        invite.method_30896(g, left + 12, bodyBottom + 17, INVITE_LINE, MenuArt.INK);
     }
 
     private void drawCode(class_332 g, int mouseX, int mouseY) {
@@ -214,7 +222,7 @@ final class SupportScreen extends class_437 {
         int x = left + 12;
         MenuArt.image(g, "support/cup", x, top + 9, 24, 24);
         var matrices = g.method_51448();
-        float scale = Math.min(1.5f, (columnX - x - 42f) / MenuControls.width(TITLE));
+        float scale = Math.min(1.5f, (github.method_46426() - x - 34f) / MenuControls.width(TITLE));
         matrices.method_22903();
         matrices.method_22904(x + 30, top + 21 - 4 * scale, 0);
         matrices.method_22905(scale, scale, 1);

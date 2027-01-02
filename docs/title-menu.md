@@ -14,11 +14,11 @@
 
 ### 奶茶赞助与交流群
 
-在主菜单右上角点击奶茶图标打开「为作者赞助一杯奶茶」。窄窗口将按钮收为图标，悬停可查看名称。三种赞助方式共用一个展示区，点击二维码放大，点击「查看原图」查看完整收款图。「打开爱发电主页」会在系统默认浏览器打开作者主页。[爱发电](https://afdian.com/a/yunyousihai)
+在主菜单右上角点击奶茶图标打开「请作者喝杯奶茶」。窄窗口将按钮收为图标，悬停可查看名称。三种赞助方式共用一个展示区，点击二维码放大，点击「查看原图」查看完整收款图。「打开爱发电主页」会在系统默认浏览器打开作者主页。[爱发电](https://afdian.com/a/yunyousihai)
 
 下方的「云游四海交流群」提供复制群号 `860236044`、扫码加群和直接加入群聊三个操作。任何下载渠道的玩家都可以进群反馈问题、发送报错日志或聊天。入群验证填写 `CAIMEO`、`AC6`、`烧烧狐狸`、`白`、`水墨春雨天` 中任意一个名字。[QQ群入口](https://qm.qq.com/q/lAiYS9HTPi)
 
-在大图上点击或按 Esc 回到原来的赞助方式。在赞助页按 Esc 或点击「返回主菜单」回到标题页。窗口较小时可用滚轮或 Page Up、Page Down 阅读信件。
+作者来信可用滚轮或 Page Up、Page Down 阅读。标题旁的「GitHub」按钮可打开团队的开源项目，HTML 预览中可点击信件里的组织名称。在大图上点击或按 Esc 回到原来的赞助方式。在赞助页按 Esc 或点击「返回主菜单」回到标题页。[My World - Traveling the World](https://github.com/My-World-Traveling-the-World)
 
 客户端由 `TitleMenu` 打开 `SupportScreen`。图片随包存放在 `assets/wayfaring_menu/textures/gui/support/`，仅在玩家点击外链时调用系统浏览器。替换赞助海报时同步核对 `SupportScreen` 和 `menu-preview/support.js` 的图片尺寸、二维码截取范围及扫码结果。
 
