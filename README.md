@@ -1,26 +1,12 @@
-<div align="center">
+# ![云游四海 · 原生菜单与世界配置 · WORLDGEN CONFIG MENU](docs/plaincraft-cover.png)
 
-# 云游四海 · 原生菜单与世界生成配置
+**[云游四海](https://github.com/My-World-Traveling-the-World)**　·　Minecraft 1.21.1　·　Fabric 客户端　·　Java 21　·　`0.3.6-local`
 
-### PlainCraft Worldgen Config Menu
+从标题页选存档、调整资源包，或在创建世界时打开对应模组的设置。河流、长城和道路各自使用独立页面，界面沿用游戏原生控件。
+
+[文档中心](docs/README.md)　·　[配置与界面指南](docs/guide/configuration.md)　·　[系统集成总览](docs/integration/overview.md)　·　[已知问题与维护](docs/maintenance/known-issues.md)　·　[源码恢复记录](RECOVERY.md)
 
 共同作者　AC6 · CAIMEO · 烧烧狐狸 · 白 · 水墨春雨天
-
-主菜单、多人游戏、世界管理和选项页使用 Minecraft 原生控件和纹理。创建世界时可以直接进入已安装模组的配置页。
-
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square)
-![Fabric Loader](https://img.shields.io/badge/Fabric_Loader-%3E%3D0.16.0-DBD0B4?style=flat-square)
-![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square)
-![Mod ID](https://img.shields.io/badge/Mod_ID-plaincraft--worldgen--config--menu-4A90E2?style=flat-square)
-![Version](https://img.shields.io/badge/Version-0.3.6--local-7B68EE?style=flat-square)
-![Environment](https://img.shields.io/badge/Environment-Client_Only-F5A623?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-[![GitHub Stars](https://img.shields.io/github/stars/My-World-Traveling-the-World/PlainCraft-Worldgen-Config-Menu?style=flat-square)](https://github.com/My-World-Traveling-the-World/PlainCraft-Worldgen-Config-Menu/stargazers)
-[![GitHub Issues](https://img.shields.io/github/issues/My-World-Traveling-the-World/PlainCraft-Worldgen-Config-Menu?style=flat-square)](https://github.com/My-World-Traveling-the-World/PlainCraft-Worldgen-Config-Menu/issues)
-
-[文档中心](docs/README.md) · [配置与界面指南](docs/guide/configuration.md) · [系统集成总览](docs/integration/overview.md) · [已知问题与维护](docs/maintenance/known-issues.md) · [源码恢复记录](RECOVERY.md)
-
-</div>
 
 ## 本地菜单预览
 
@@ -40,7 +26,7 @@
 - Auto HUD 8.11 与 Platform 1.4.1 同时启用时，玩家经验条跟随 Auto HUD 的显示、淡出和隐藏设置。
 - 「游戏」页根据实际控件排出道路、长城、河流、巨树森林、自动调优、世界生成和区块预生成卡片。鼠标悬停和键盘选中都会切换横幅。
 - 资源包使用原生优先级和实际包图标，支持拖动、键盘调序和恢复。视频选项保留 Sodium、Iris、Voxy 的运行时注册与设置联动。详见 [选项与资源包](docs/options-menu.md)。
-- 安装 AutoTune 0.1.34 后，在「自动调优」里选择「世界生成加速」和「图形兼容模式」，保存并重启生效。简化模式使用 640 × 360 背景，默认暂停轮播，关闭渐变。
+- 搭配 AutoTune `0.1.41-local` 时，在「自动调优」里选择「世界生成加速」和「图形兼容模式」，保存并重启生效。简化模式使用 640 × 360 背景，默认暂停轮播，关闭渐变。
 
 ### ⚠️ 已知限制
 
@@ -83,12 +69,7 @@
 ## 许可证
 
 遵循 `src/main/resources/fabric.mod.json` 声明：**`MIT`**。
+
 ---
 
-## 🧩 云游四海生态
-
-本项目属于 **[云游四海（PlainCraft）](https://github.com/My-World-Traveling-the-World)** Minecraft 1.21.1 Fabric 开源模组生态：
-
-- 🌏 **[云游四海组织主页](https://github.com/My-World-Traveling-the-World)** — 全生态 44 个公开模组/组件索引与世界生成架构总览
-- 🔌 **[PlainCraft-Worldgen-API](https://github.com/My-World-Traveling-the-World/PlainCraft-Worldgen-API)** — 公共世界生成与负载协同前置契约（`roadweaver_api`）
-- 🌊 **[Streams-Reflowing](https://github.com/My-World-Traveling-the-World/Streams-Reflowing)** → 🏯 **[PlainCraft-Great-Wall](https://github.com/My-World-Traveling-the-World/PlainCraft-Great-Wall)** → 🛤️ **[Roadweaver-Remastered](https://github.com/My-World-Traveling-the-World/Roadweaver-Remastered)** — 主世界严格串行生成核心三部曲
+[公开项目目录](https://github.com/My-World-Traveling-the-World/.github/blob/main/README.md)　·　[河流](https://github.com/My-World-Traveling-the-World/Streams-Reflowing)　·　[长城](https://github.com/My-World-Traveling-the-World/PlainCraft-Great-Wall)　·　[道路](https://github.com/My-World-Traveling-the-World/Roadweaver-Remastered)　·　[世界生成 API](https://github.com/My-World-Traveling-the-World/PlainCraft-Worldgen-API)
