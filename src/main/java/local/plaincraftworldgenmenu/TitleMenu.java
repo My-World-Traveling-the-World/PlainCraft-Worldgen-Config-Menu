@@ -32,7 +32,7 @@ public final class TitleMenu {
     private final class_437 screen;
     private final MenuControls controls;
     private final class_4185 single, multi, realms, options, quit, language, mods, access, create, credits;
-    private final class_4185 previous, next, play, games, catalogue;
+    private final class_4185 previous, next, play, games, catalogue, support;
     private final List<class_4185> dots = new ArrayList<>();
     private final boolean demo;
     private long lastChange = class_156.method_658();
@@ -58,6 +58,8 @@ public final class TitleMenu {
         mods = modButton();
         games = shortcutFor("org.trivait.minigamesmod.gui.widget.MinigamesButton", "小游戏");
         catalogue = shortcutFor("com.mrcrayfish.catalogue.client.screen.widget.CatalogueIconButton", "模组目录");
+        support = controls.add(SupportScreen.TITLE, button ->
+                class_310.method_1551().method_1507(new SupportScreen(screen, SCENES.get(scene))));
         create = demo ? null : controls.add("快速创建世界",
                 button -> class_525.method_31130(class_310.method_1551(), screen));
         previous = controls.add("上一张背景", button -> change(scene - 1));
@@ -158,7 +160,7 @@ public final class TitleMenu {
         MenuArt.icon(g, "compass", margin, barY - 8, 16, MenuArt.GOLD);
         MenuArt.text(g, "云 游 四 海", margin + 21, barY - 4, MenuArt.INK);
         int right = width - margin;
-        int toolWidth = width >= 438 ? 68 : 22;
+        int toolWidth = width >= 480 ? 68 : 22;
         if (games != null) {
             shortcut(g, games, right - toolWidth, barY - 9, toolWidth, 18, "game-controller", toolWidth > 22 ? "小游戏" : "");
             right -= toolWidth + 4;
@@ -167,7 +169,22 @@ public final class TitleMenu {
             shortcut(g, catalogue, right - toolWidth, barY - 9, toolWidth, 18, "squares-four", toolWidth > 22 ? "模组目录" : "");
             right -= toolWidth + 4;
         }
-        controls.extensions(g, margin + 80, right, barY, delta);
+        int extensionsLeft = margin + 80;
+        // Leave space for the paging button and at least one mod shortcut.
+        int fullWidth = MenuControls.width(SupportScreen.TITLE) + 28;
+        boolean withText = right - extensionsLeft >= fullWidth + 108;
+        int supportWidth = withText ? fullWidth : 22;
+        int supportX = right - supportWidth;
+        support.method_55444(supportWidth, 18, supportX, barY - 9);
+        if (!withText && support.method_51254() == null) {
+            support.method_47400(class_7919.method_47407(support.method_25369()));
+        }
+        boolean hot = controls.highlighted(support);
+        g.method_25296(supportX, barY - 9, right, barY + 9, hot ? 0xff684929 : 0xf0433026, 0xf0231e1d);
+        g.method_49601(supportX, barY - 9, supportWidth, 18, hot ? MenuArt.GOLD : 0xb0edc780);
+        MenuArt.image(g, "support/cup", supportX + 4, barY - 7, 15, 15);
+        if (withText) MenuArt.text(g, SupportScreen.TITLE, supportX + 22, barY - 4, hot ? MenuArt.INK : MenuArt.GOLD);
+        controls.extensions(g, extensionsLeft, supportX - 4, barY, delta);
 
         int w = Math.clamp(Math.min(width * 39 / 100, height * 55 / 100), 136, 300);
         int x = width * 92 / 1000;

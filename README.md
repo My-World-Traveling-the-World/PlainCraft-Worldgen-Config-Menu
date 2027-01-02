@@ -1,12 +1,18 @@
 # ![云游四海 · 原生菜单与世界配置 · WORLDGEN CONFIG MENU](docs/plaincraft-cover.png)
 
-**[云游四海](https://github.com/My-World-Traveling-the-World)**　·　Minecraft 1.21.1　·　Fabric 客户端　·　Java 21　·　`0.3.6-local`
+**[云游四海](https://github.com/My-World-Traveling-the-World)**　·　Minecraft 1.21.1　·　Fabric 客户端　·　Java 21　·　`0.3.7-local`
 
 从标题页选存档、调整资源包，或在创建世界时打开对应模组的设置。河流、长城和道路各自使用独立页面，界面沿用游戏原生控件。
 
 [文档中心](docs/README.md)　·　[配置与界面指南](docs/guide/configuration.md)　·　[系统集成总览](docs/integration/overview.md)　·　[已知问题与维护](docs/maintenance/known-issues.md)　·　[源码恢复记录](RECOVERY.md)
 
 共同作者　AC6 · CAIMEO · 烧烧狐狸 · 白 · 水墨春雨天
+
+## 交流与支持
+
+无论你从哪里下载《云游四海》，都欢迎加入 **云游四海交流群 860236044**，找作者反馈 Bug、发报错日志，或来聊聊天。入群验证填任意一位共创者的名字即可，例如 `CAIMEO` 或 `AC6`。[加入 QQ 群](https://qm.qq.com/q/lAiYS9HTPi)
+
+主菜单右上角的「为作者赞助一杯奶茶」提供微信、支付宝和爱发电三种方式，可帮作者分担开发模组时的 AI 订阅费。量力而行就好，无论是否赞助，模组都会持续开发和更新。[爱发电主页](https://afdian.com/a/yunyousihai)
 
 ## 本地菜单预览
 

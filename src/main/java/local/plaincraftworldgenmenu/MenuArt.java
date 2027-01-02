@@ -44,6 +44,7 @@ public final class MenuArt {
             texture("edge-" + i, 384, 216);
         }
         texture("logo", 1150, 340);
+        texture("support/cup", 30, 30);
         texture("tht", 240, 240);
         texture("auto", 1248, 354);
         texture("terrain", 1248, 354);

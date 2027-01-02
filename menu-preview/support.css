@@ -1,0 +1,65 @@
+#bar #tea-entry{color:#ffe2a0;border-color:#edc780a6;background:linear-gradient(110deg,#433026ee,#231e1dee);padding-left:.74em}
+#tea-entry img,.tea-title img{image-rendering:pixelated}
+#tea-entry img{width:1.92em}
+#bar #tea-entry:hover{background:#493728;color:#fff4d9;border-color:#fbd48f;box-shadow:inset 0 0 0 2px #17191799,0 0 18px #dec08832}
+#tea-entry:hover img{transform:rotate(-9deg)}
+#tea,#tea-zoom{max-height:94dvh;max-width:96vw;overscroll-behavior:contain}
+#tea{--gold:#f7d797;--pad:clamp(30px,3vw,42px);color:#e7e9e5;width:min(92vw,960px);font:clamp(15px,1.16vw,17px)/1.7 'Microsoft YaHei UI','Microsoft YaHei',sans-serif;border:1px solid #d5b279;border-radius:4px;background:linear-gradient(110deg,#101e28fd 10%,#101e29f4 56%,#13212aed),var(--art) center/cover;box-shadow:inset 0 0 0 5px #0b151c,inset 0 0 0 6px #e4cc8836,0 20px 100px #03070be0;isolation:isolate}
+#tea::backdrop{background:#030b13a8;backdrop-filter:blur(6px)}
+#tea::before{content:'';position:absolute;inset:7px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 8% 0%,#eab26320,transparent 48%),linear-gradient(0deg,#040b1355,transparent 45%)}
+.tea-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,21vw,268px);gap:var(--pad);align-items:center;padding:var(--pad) var(--pad) 1.2em}
+#tea .tea-title{display:flex;gap:.85em;align-items:center}
+.tea-title img{width:clamp(46px,4.6vw,64px);filter:drop-shadow(0 3px 8px #e9b56932)}
+#tea .tea-title h2{color:#ffdf9f;font-size:clamp(23px,2.22vw,34px);letter-spacing:.045em;text-shadow:0 2px 9px #110e10a8}
+.tea-rule{margin:1.12em 0 1.3em .2em;height:1px;background:linear-gradient(90deg,#efca86ba,transparent);position:relative}
+.tea-rule:before{content:'';position:absolute;left:0;top:-3px;width:7px;height:7px;background:#e3bf81;transform:rotate(45deg)}
+.letter p{margin:0 0 .76em;text-wrap:pretty;letter-spacing:.025em}
+.letter .hello{font:600 1.2em/1.35 var(--serif);color:#ffedc6;margin-bottom:.44em}
+.letter .promise{color:#f8d896;font-weight:600}
+.letter .sign{margin:1.15em 0 0;font:1em/1.5 var(--serif);color:#d4d9d7;letter-spacing:.055em}
+.tea-pay{align-self:center;display:flex;flex-direction:column;align-items:stretch;gap:1em;font-size:.95em}
+.tea-tabs{display:grid;grid-template-columns:.86fr 1fr 1fr;gap:3px;background:#050e15aa;border:1px solid #d4c2a344;border-radius:4px;padding:3px}
+#tea .tea-tabs button{font-size:.96em;border:1px solid transparent;min-height:2.7em;border-radius:2px;background:transparent;color:#d8dedc;padding:0 .1em;gap:.45em}
+#tea .tea-tabs button:hover{color:#ffe2a3}
+#tea .tea-tabs button[aria-pressed=true]{background:linear-gradient(110deg,#c49c5e,#f6d99e 60%,#e1bd7a);border-color:#ffe3a6;color:#312316;font-weight:600}
+#tea #qr{aspect-ratio:1;overflow:hidden;background:#fff;border:0;border-radius:2px;padding:0;cursor:zoom-in;display:block;position:relative;width:100%;box-shadow:0 4px 22px #04090c50}
+
+#tea #qr:hover{box-shadow:0 0 0 2px #efc175,0 0 20px #f9d99922}
+.code-caption{display:flex;align-items:center;justify-content:space-between;color:#d1d6d5;font-size:.93em;margin-top:-.42em}
+#tea #poster{background:none;border:none;padding:0;min-height:1.9em;letter-spacing:0;color:#efcf90}
+#poster:hover{text-decoration:underline}
+#tea .afd-link{font:inherit;color:#eadfff;text-decoration:none;min-height:2.95em;display:flex;align-items:center;justify-content:center;gap:.6em;letter-spacing:.04em;background:#9877f322;border:1px solid #beabff70;border-radius:3px}
+#tea .afd-link:hover{background:#9877f342;border-color:#cbb8ff}
+#tea .afd-link .i{font-size:1.12em}
+#tea .tea-close,#tea-zoom .tea-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;padding:0;width:35px;min-height:35px;color:#f1deb8;background:transparent;border:1px solid transparent;z-index:1}
+#tea .tea-close:hover,#tea-zoom .tea-close:hover{background:#f6cb801f;border-color:#e6c89366}
+#tea-zoom{padding:0;width:max-content;border:0;border-radius:2px;background:#fff;overflow:visible}
+#tea-zoom::backdrop{background:#03080ecc;backdrop-filter:blur(9px)}
+#tea-zoom #zoom-back{display:block;border:0;padding:0;cursor:zoom-out}
+#tea-zoom #zoom-back{position:relative;overflow:hidden}
+#tea-zoom:not(.original) #zoom-back{width:min(78dvh,80vw,650px);aspect-ratio:1}
+#tea-zoom #zoom-back img{display:block}
+#tea-zoom.original #zoom-back img{max-height:85dvh;max-width:82vw}
+#tea-zoom .tea-close{right:-42px;top:0}
+
+#bar #tea-entry {border-radius:3px}
+#tea .community {margin:0 var(--pad);padding:1em 0 1.45em;border-top:1px solid #9bdfd359;font-size:.94em}
+#tea .community h3 {color:#9bdfd3;margin:0 0 .35em;font-size:1.09em}
+.tea-base {display:flex;align-items:center;justify-content:center;gap:.8em;margin-top:1.2em;flex-wrap:wrap}
+#tea .tea-base :is(button,a) {color:#9bdfd3;min-height:2.8em;display:flex;align-items:center;justify-content:center;gap:.5em;border:1px solid #9bdfd375;background:#9bdfd30d;border-radius:2px;padding:0 1.15em;text-decoration:none}
+#tea .tea-base .back-home {color:var(--gold);border-color:#f7d79785}
+#tea .tea-base :is(button,a):hover {background:#ffffff16}
+@media(max-width:900px) {
+  #tea .tea-title h2 {font-size:22px}
+  .tea-title img {width:42px}
+  .tea-body {padding-top:44px;gap:22px}
+}
+@media(max-width:735px) {
+  #tea {--pad:24px;font-size:15px}
+  .tea-body {grid-template-columns:1fr}
+  .tea-pay {width:min(100%,255px);margin:auto}
+  #tea .tea-title h2 {font-size:clamp(17px,4.6vw,24px)}
+  #tea-zoom .tea-close {top:-41px;right:0}
+  #bar #tea-entry {padding:0 .5em}
+  #tea-entry span {display:none}
+}

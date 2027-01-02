@@ -95,6 +95,7 @@ function render() {
   if (!['optionsHub','create'].includes(page)) layoutExtensionButtons()
 }
 function home() {
+  addSupportEntry()
   screenRoot.innerHTML=`<section class="home">
     <div class="home-menu">
       <img class="logo" src="menu-preview/art/wayfaring.webp" alt="云游四海">
@@ -121,7 +122,7 @@ function syncSlideshow() {
   button.title=autoplay?'暂停轮播':'开始轮播'
   button.setAttribute('aria-label',button.title)
   if (autoplay&&!document.hidden) timer=setInterval(()=>{
-    if (!modal.open) showScene(scene+1)
+    if (!modal.open && !tea.open) showScene(scene+1)
   },5000)
 }
 document.addEventListener('visibilitychange',syncSlideshow)
@@ -316,7 +317,7 @@ document.addEventListener('input',e=>{
   } else syncWorld()
 })
 document.addEventListener('keydown',e=>{
-  if (modal.open || $('#addon-panel:popover-open')) return
+  if (modal.open || tea.open || $('#addon-panel:popover-open')) return
   if (e.key==='Escape' && page!=='home') {
     e.preventDefault()
     if ($('#query')?.value) {$('#query').value='';$('#query').dispatchEvent(new Event('input'))}
